@@ -74,7 +74,7 @@ function searchKey(v){return String(v==null?"":v).toLocaleLowerCase().normalize(
    const category=m.category||"General";
    const uses=m.uses||"Information not provided by Admin.";
    const formula=m.composition||"Not provided";
-   const details=[["Benefits",m.benefits],["Side Effects",m.side_effects]];
+   const details=[["Benefits",m.benefits]];
    const detailHtml=details.filter(x=>x[1]).map(x=>'<div class="detail"><b>'+esc(x[0])+'</b><p>'+esc(x[1])+'</p></div>').join("");
    const source=safeUrl(m.info_source_url);
    const verification=m.info_status==="matched_official_label"?"Official ingredient-label match recorded by Admin.":"Information not marked as officially verified.";
@@ -93,7 +93,7 @@ function searchKey(v){return String(v==null?"":v).toLocaleLowerCase().normalize(
  }
 
  function openMedicineInfo(m){
-  const fields=[["Uses / Indications",m.uses],["Formula & Ingredients",m.composition],["Pack Size",m.pack_size],["Benefits",m.benefits],["Side Effects",m.side_effects]];
+  const fields=[["Uses / Indications",m.uses],["Formula & Ingredients",m.composition],["Pack Size",m.pack_size],["Benefits",m.benefits]];
   const urls=[];const first=safeUrl(m.image_url);if(first)urls.push(first);
   if(Array.isArray(m.image_gallery))m.image_gallery.forEach(x=>{const u=safeUrl(typeof x==="string"?x:(x&&x.url));if(u&&!urls.includes(u))urls.push(u);});
   const photos=urls.length?'<div class="photos medicine-detail-photos '+(urls.length===1?'one':'')+'">'+urls.map((u,i)=>'<img src="'+esc(u)+'" alt="'+esc(m.name)+' product photo '+(i+1)+'" loading="lazy" title="Tap to enlarge photo">').join("")+'</div>':'<div class="photo-empty">Product photo not added</div>';
