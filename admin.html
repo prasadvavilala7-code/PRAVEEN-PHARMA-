@@ -962,7 +962,7 @@ async function saveMedicine(keepForm=false){
   let result,savedId=id;if(id)result=await db.from("medicines").update(payload).eq("id",id);else{result=await db.from("medicines").insert(payload).select("id").single();savedId=result.data?.id;}
   if(result.error)throw result.error;if(!savedId)throw new Error("Saved medicine ID was not returned.");
   $("medicineId").value=savedId;$("formTitle").textContent="Edit Medicine";
-  $("saveStatus").textContent="Medicine saved. Your manually entered Uses, Benefits and Side Effects are saved.";
+  $("saveStatus").textContent="Medicine saved. Your manually entered Uses and Benefits are saved.";
   await logActivity(id?"Updated medicine":"Added medicine",{medicine_name:name,medicine_id:savedId});await loadMedicines();
   if(!keepForm){await loadActivity();clearForm();}return savedId;
  }catch(e){$("saveStatus").textContent="Save failed: "+(e.message||String(e));return null;}
