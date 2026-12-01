@@ -53,7 +53,7 @@ jobs:
                       self.external = False
 
           failed = False
-          for filename in ["index.html", "admin.html", "retailer.html"]:
+          for filename in ["index.html", "brochure/index.html", "admin.html", "retailer.html"]:
               parser = ScriptExtractor()
               parser.feed(Path(filename).read_text(encoding="utf-8"))
               print(f"{filename}: found {len(parser.scripts)} inline script(s)")
@@ -70,6 +70,8 @@ jobs:
               raise SystemExit(1)
           print("All inline JavaScript syntax checks passed.")
           PY
+      - name: Check service worker JavaScript syntax
+        run: node --check sw.js
       - name: Run security smoke checks
         run: python3 scripts/security-smoke-check.py
       - name: Check live public website
