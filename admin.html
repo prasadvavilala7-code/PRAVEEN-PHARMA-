@@ -957,7 +957,7 @@ async function saveMedicine(keepForm=false){
  if(!name||!formulaPlainText().trim()){$("saveStatus").textContent="Medicine name and composition / formula are required.";return null;}
  if(!$("category").value){$("saveStatus").textContent="Please select a medicine category.";return null;}
  const id=$("medicineId").value,existing=id?allMedicines.find(m=>m.id===id):null;
- const payload={...(window.formulaInfo||{info_status:"not_verified"}),name,composition,pack_size:$("pack").value.trim(),category:$("category").value.trim(),common_price:Number($("price").value||0),gst_rate:Number($("gst").value||0),is_active:existing?existing.is_active!==false:true,company_id:$("medicineCompany").value||null,uses:$("uses").value.trim(),benefits:$("benefits").value.trim(),side_effects:$("sideEffects").value.trim()};
+ const payload={...(window.formulaInfo||{info_status:"not_verified"}),name,composition,pack_size:$("pack").value.trim(),category:$("category").value.trim(),common_price:Number($("price").value||0),gst_rate:Number($("gst").value||0),is_active:existing?existing.is_active!==false:true,company_id:$("medicineCompany").value||null,uses:$("uses")?.value?.trim()||"",benefits:$("benefits")?.value?.trim()||"",side_effects:$("sideEffects")?.value?.trim()||""};
  if($("hsnCode").value.trim())payload.hsn_code=$("hsnCode").value.trim();
  const button=$("saveMedicine");button.disabled=true;$("saveStatus").textContent="Saving medicine details…";
  let savedId=id;
