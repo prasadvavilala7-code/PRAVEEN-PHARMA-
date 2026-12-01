@@ -954,22 +954,37 @@ async function runFormulaVerification(medicineId){const {data,error}=await db.fu
 async function verifyAllMedicineFormulas(){const btn=$("verifyAllFormulas");btn.disabled=true;$("formulaBatchStatus").textContent="Checking all medicines against official labels…";try{const {data,error}=await db.functions.invoke("medicine-formula-info",{body:{action:"backfill",force:true}});if(error)throw error;$("formulaBatchStatus").textContent="Checked "+data.processed+" medicines. Official label matches: "+data.matched+"; not verified: "+data.not_verified+". Open each medicine to review details.";await loadMedicines();}catch(e){let detail=e.message||String(e);try{if(e.context&&typeof e.context.clone==="function"){const body=await e.context.clone().text();if(body)detail+=" — "+body;}}catch(_){}$("formulaBatchStatus").textContent="Formula verification failed: "+detail;}finally{btn.disabled=false;}}
 async function saveMedicine(keepForm=false){
  const name=$("name").value.trim(),composition=buildStoredComposition();
- if(!name||!formulaPlainText().trim()){$("saveStatus").textContent="Medicine name and composition / formula are required."; return null;}if(!$("category").value){$("saveStatus").textContent="Please select a medicine category.";return null;}
- const id=$("medicineId").value;
- const existing=id?allMedicines.find(m=>m.id===id):null;
+ if(!name||!formulaPlainText().trim()){$("saveStatus").textContent="Medicine name and composition / formula are required.";return null;}
+ if(!$("category").value){$("saveStatus").textContent="Please select a medicine category.";return null;}
+ const id=$("medicineId").value,existing=id?allMedicines.find(m=>m.id===id):null;
  const payload={...(window.formulaInfo||{info_status:"not_verified"}),name,composition,pack_size:$("pack").value.trim(),category:$("category").value.trim(),common_price:Number($("price").value||0),gst_rate:Number($("gst").value||0),is_active:existing?existing.is_active!==false:true,company_id:$("medicineCompany").value||null,uses:$("uses").value.trim(),benefits:$("benefits").value.trim(),side_effects:$("sideEffects").value.trim()};
  if($("hsnCode").value.trim())payload.hsn_code=$("hsnCode").value.trim();
- $("saveMedicine").disabled=true;$("saveStatus").textContent="Saving medicine…";
+ const button=$("saveMedicine");button.disabled=true;$("saveStatus").textContent="Saving medicine details…";
+ let savedId=id;
  try{
-  if(selectedFiles.length){const photoId=id||crypto.randomUUID();const uploadedUrls=[];for(const file of selectedFiles){if(!file.type.startsWith("image/"))throw new Error("Please select image files only.");if(file.size>10*1024*1024)throw new Error(file.name+" is larger than 10 MB.");uploadedUrls.push(await uploadPhoto(file,photoId));}payload.image_url=uploadedUrls[0];payload.image_gallery=[...new Set([...(existing?.image_gallery||[]),...uploadedUrls])];}
-  let result,savedId=id;if(id)result=await db.from("medicines").update(payload).eq("id",id);else{result=await db.from("medicines").insert(payload).select("id").single();savedId=result.data?.id;}
-  if(result.error)throw result.error;if(!savedId)throw new Error("Saved medicine ID was not returned.");
+  let result;
+  if(id)result=await db.from("medicines").update(payload).eq("id",id);
+  else{result=await db.from("medicines").insert(payload).select("id").single();savedId=result.data?.id;}
+  if(result.error)throw result.error;
+  if(!savedId)throw new Error("Database did not return the saved medicine ID.");
   $("medicineId").value=savedId;$("formTitle").textContent="Edit Medicine";
-  $("saveStatus").textContent="Medicine saved. Your manually entered Uses and Benefits are saved.";
-  await logActivity(id?"Updated medicine":"Added medicine",{medicine_name:name,medicine_id:savedId});await loadMedicines();
-  if(!keepForm){await loadActivity();clearForm();}return savedId;
- }catch(e){$("saveStatus").textContent="Save failed: "+(e.message||String(e));return null;}
- finally{$("saveMedicine").disabled=false;}
+ }catch(e){$("saveStatus").textContent="Medicine save failed: "+(e.message||String(e));button.disabled=false;return null;}
+ if(selectedFiles.length){
+  $("saveStatus").textContent="Medicine details saved. Uploading selected photo(s)…";
+  try{
+   const uploadedUrls=[];
+   for(const file of selectedFiles){if(!file.type.startsWith("image/"))throw new Error("Please select image files only.");if(file.size>10*1024*1024)throw new Error(file.name+" is larger than 10 MB.");uploadedUrls.push(await uploadPhoto(file,savedId));}
+   const gallery=[...new Set([...(existing?.image_gallery||[]),...uploadedUrls])];
+   let photoResult=await db.from("medicines").update({image_url:uploadedUrls[0],image_gallery:gallery}).eq("id",savedId);
+   if(photoResult.error&&/image_gallery/i.test(photoResult.error.message))photoResult=await db.from("medicines").update({image_url:uploadedUrls[0]}).eq("id",savedId);
+   if(photoResult.error)throw photoResult.error;
+  }catch(e){$("saveStatus").textContent="Medicine details SAVED, but photo upload/link failed: "+(e.message||String(e))+". Your medicine is safe; retry photo upload.";try{await loadMedicines();}catch(_){}button.disabled=false;return savedId;}
+ }
+ $("saveStatus").textContent="Medicine saved successfully. Your manually entered Uses and Benefits are saved.";
+ await logActivity(id?"Updated medicine":"Added medicine",{medicine_name:name,medicine_id:savedId});
+ await loadMedicines();
+ if(!keepForm){await loadActivity();clearForm();}
+ button.disabled=false;return savedId;
 }
 async function makeCatalogueVariant(img,mode){
  const W=1200,H=1200,canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
