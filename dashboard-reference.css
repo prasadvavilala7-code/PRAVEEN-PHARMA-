@@ -1,0 +1,41 @@
+/* Reference-inspired PRAVEEN PHARMA admin dashboard. Presentation only; existing data/actions stay intact. */
+#dashboardHome{padding:22px!important;background:#fff!important;border:1px solid #e6eaf0!important;border-radius:18px!important;box-shadow:0 8px 28px rgba(20,35,55,.06)!important}
+#dashboardHome .dash-topline{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
+#dashboardHome .dash-topline h2{margin:3px 0!important;font-size:25px!important;color:#1f2937!important}
+#dashboardHome .dash-date{font-size:10px;font-weight:800;letter-spacing:.12em;color:#7b8491;background:#f4f6f8;padding:9px 12px;border-radius:20px}
+#dashboardHome .dash-toolbar{display:flex;gap:10px;align-items:center;margin:12px 0 20px}
+#dashboardHome .dash-search{display:flex;align-items:center;gap:9px;flex:1;min-width:0;background:#f5f6f8;border:1px solid #eef0f2;border-radius:9px;padding:0 12px}
+#dashboardHome .dash-search input{border:0!important;background:transparent!important;box-shadow:none!important;margin:0!important;min-height:42px!important}
+#dashboardHome .dash-toolbar>button{white-space:nowrap}
+#dashboardHome .dash-promo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 22px}
+#dashboardHome .dash-promo{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:132px;padding:17px;border:0;border-radius:10px;color:#fff;text-align:left;box-shadow:none!important}
+#dashboardHome .dash-promo:hover{transform:translateY(-2px);filter:brightness(1.03)}
+#dashboardHome .dash-promo strong{font-size:16px;line-height:1.25;color:#fff}
+#dashboardHome .dash-promo span{font-size:11px;color:rgba(255,255,255,.88);max-width:85%}
+#dashboardHome .dash-promo em{font-style:normal;font-size:11px;font-weight:800;background:#ffffffed;color:#334155;padding:7px 10px;border-radius:4px;align-self:flex-start}
+#dashboardHome .dash-promo:after{content:attr(data-symbol);position:absolute;right:12px;bottom:7px;font-size:42px;line-height:1;opacity:.2;color:#fff}
+#dashboardHome .dash-promo.medicines{background:linear-gradient(120deg,#f59a35,#f47b24)!important}
+#dashboardHome .dash-promo.stock{background:linear-gradient(120deg,#60b96a,#319b59)!important}
+#dashboardHome .dash-promo.expiry{background:linear-gradient(120deg,#8295ee,#6376d8)!important}
+#dashboardHome .dash-promo.analytics{background:linear-gradient(120deg,#df79c2,#c954a9)!important}
+#dashboardHome .dash-workflow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:18px 8px;margin:0 0 20px;border-top:1px solid #f0f1f3;border-bottom:1px solid #f0f1f3}
+#dashboardHome .dash-step{display:flex;align-items:center;gap:10px;min-width:0}
+#dashboardHome .dash-step b{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:50%;background:#fff0c9;color:#9a6b12;font-size:16px}
+#dashboardHome .dash-step:nth-child(2) b{background:#d9f3fb;color:#287c9b}
+#dashboardHome .dash-step:nth-child(3) b{background:#ddf6d9;color:#438b39}
+#dashboardHome .dash-step:nth-child(4) b{background:#e6e4ff;color:#6258a8}
+#dashboardHome .dash-step strong{display:block;font-size:12px;color:#303846}
+#dashboardHome .dash-step small{display:block;font-size:10px;line-height:1.4;color:#89919d;margin-top:3px}
+#dashboardHome .dash-section-label{font-size:10px;letter-spacing:.13em;font-weight:800;color:#84909d;margin:14px 0 8px}
+#dashboardHome .stats{gap:10px!important;margin:0 0 18px!important}
+#dashboardHome .stat{border-radius:10px!important;box-shadow:none!important;background:#f8fafb!important;padding:14px!important;min-height:96px!important}
+#dashboardHome .stat strong{font-size:25px!important}
+#dashboardHome .dash-main-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(230px,.8fr);gap:14px}
+#dashboardHome .dash-table-panel,#dashboardHome .dash-activity-panel{min-width:0;padding:15px;border:1px solid #edf0f3;border-radius:12px;background:#fff;box-shadow:none}
+#dashboardHome .dash-panel-heading h3{font-size:15px!important;color:#293545!important;margin:3px 0 10px!important}
+#dashboardHome .dash-medicine-table th{font-size:10px;color:#7d8794;background:#f7f8fa}
+#dashboardHome .dash-medicine-table td{font-size:12px;color:#394454}
+#dashboardHome .dash-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:15px}
+#dashboardHome .dash-shortcuts button{font-size:11px!important;min-height:34px!important;padding:7px 10px!important}
+@media(max-width:900px){#dashboardHome .dash-promo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#dashboardHome .dash-main-grid{grid-template-columns:1fr}}
+@media(max-width:600px){#dashboardHome{padding:14px!important}#dashboardHome .dash-topline{align-items:flex-start}#dashboardHome .dash-date{display:none}#dashboardHome .dash-toolbar{align-items:stretch;flex-direction:column}#dashboardHome .dash-toolbar>button{width:100%}#dashboardHome .dash-promo-grid{gap:8px}#dashboardHome .dash-promo{min-height:112px;padding:13px}#dashboardHome .dash-promo strong{font-size:14px}#dashboardHome .dash-workflow{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 8px;padding:14px 2px}#dashboardHome .dash-step{gap:7px}#dashboardHome .dash-step b{flex-basis:34px;height:34px;font-size:13px}#dashboardHome .dash-step strong{font-size:11px}#dashboardHome .dash-step small{font-size:9px}#dashboardHome .dash-main-grid{gap:10px}#dashboardHome .dash-table-wrap{overflow-x:auto}#dashboardHome .dash-medicine-table{min-width:560px}}
