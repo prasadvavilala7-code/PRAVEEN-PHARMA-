@@ -192,6 +192,65 @@ button{background:#765be0!important;color:#fff!important}button.secondary{backgr
 #notificationCenter h3{color:#f0eef9!important}
 #notificationSummary{color:#a3a4b8!important}
 </style>
+
+<style id="black-silver-dashboard-theme">
+/* Black + Silver palette only: preserve the existing Admin layout and behaviour. */
+:root{--dash-bg:#08090b;--dash-surface:#15171a;--dash-line:#383d43;--dash-text:#f2f4f6;--dash-muted:#aeb4bb;--dash-purple:#c4cbd2;--dash-purple-soft:#292e34}
+html,body{background:#08090b!important;color:#eef0f2!important}
+header{background:linear-gradient(110deg,#090a0c,#202328)!important;border-bottom:1px solid #555d66!important}
+header h1{color:#f5f6f7!important}header p{color:#b8bec5!important}
+.admin-nav{background:linear-gradient(180deg,#171a1e,#0e1013)!important;border:1px solid #42484f!important}
+.admin-nav h3{color:#d5d9de!important}
+.admin-nav button{color:#c2c7cd!important}
+.admin-nav button:hover,.admin-nav button.active{background:linear-gradient(100deg,#3b4148,#252a30)!important;border-color:#777f88!important;color:#fff!important}
+.admin-nav button.active{box-shadow:inset 3px 0 #e2e6ea!important}
+.content-area>.panel:not(#dashboardHome),#loginPanel,#adminResetPasswordPanel{background:#15171a!important;border-color:#383d43!important;color:#eef0f2!important}
+#dashboardHome{color:#eef0f2!important}
+#dashboardHome .dash-eyebrow{color:#d1d6dc!important}
+#dashboardHome .dash-topline h2,#dashboardHome .dash-panel-heading h3{color:#f3f5f7!important}
+#dashboardHome .dash-topline p,#dashboardHome .dash-section-label{color:#aeb4bb!important}
+#dashboardHome .dash-date{background:#282d33!important;color:#e3e7eb!important;border:1px solid #59616a!important}
+#dashboardHome .dash-search{background:#15171a!important;border-color:#424950!important;color:#d8dde2!important}
+#dashboardHome .dash-search input{color:#f3f5f7!important}
+#dashboardHome .dash-search input::placeholder{color:#858d96!important}
+#dashboardHome .dash-toolbar>button,button{background:linear-gradient(110deg,#626a73,#343a41)!important;color:#fff!important;border:1px solid #7b838c!important;box-shadow:0 4px 12px #0008!important}
+button:hover{background:linear-gradient(110deg,#7b848e,#454c54)!important}
+button.secondary,#dashboardHome .dash-view-all,#dashboardHome .dash-activity-link,#dashboardHome .dash-edit-btn{background:#252a30!important;color:#e0e4e8!important;border:1px solid #59616a!important;box-shadow:none!important}
+button.secondary:hover,#dashboardHome .dash-view-all:hover,#dashboardHome .dash-activity-link:hover{background:#343a42!important}
+#dashboardHome .stat,#dashboardHome .dash-table-panel,#dashboardHome .dash-activity-panel{background:linear-gradient(145deg,#191c20,#111316)!important;border:1px solid #3a4047!important;box-shadow:0 8px 20px #0005!important}
+#dashboardHome .dash-stat-icon{background:#30363d!important;color:#e0e5ea!important}
+#dashboardHome .stat strong{color:#f3f5f7!important}
+#dashboardHome .stat>span:last-child{color:#b0b7bf!important}
+#dashboardHome .dash-medicine-table th{color:#b5bcc4!important;border-color:#42484f!important}
+#dashboardHome .dash-medicine-table td{color:#d9dde1!important;border-color:#30353b!important}
+#dashboardHome .dash-medicine-table td:first-child strong{color:#f2f4f6!important}
+#dashboardHome .dash-medicine-table td:first-child small,#dashboardHome .dash-medicine-table th{color:#aeb5bd!important}
+#dashboardHome .dash-pill.is-published{background:#17372f!important;color:#80d9b3!important}
+#dashboardHome .dash-pill.is-draft{background:#382d1c!important;color:#e6c27c!important}
+#dashboardHome .dash-activity-item{border-color:#343a40!important}
+#dashboardHome .dash-activity-mark{color:#d5dbe1!important}
+#dashboardHome .dash-activity-item strong{color:#edf0f3!important}
+#dashboardHome .dash-activity-item small,#dashboardHome .dash-empty,#dashboardHome #dashboardStatus{color:#aeb5bd!important}
+#dashboardHome .dash-shortcuts button{background:#252a30!important;border-color:#59616a!important;color:#e0e4e8!important}
+input,select,textarea{background:#202429!important;color:#f0f2f4!important;border-color:#515962!important}
+input::placeholder,textarea::placeholder{color:#929aa3!important}
+input:focus,select:focus,textarea:focus{border-color:#c2c9d0!important;box-shadow:0 0 0 3px #c2c9d022!important}
+.panel h2,.panel h3{color:#eef0f2!important}.muted{color:#aeb5bd!important}
+.app-admin-bottom{background:#111417ed!important;border-top:1px solid #454c54!important}
+.app-admin-bottom button{background:transparent!important;color:#d3d8de!important;border:0!important;box-shadow:none!important}
+#notificationCenter .pp-notice{background:#191c20!important;border-color:#414850!important;color:#edf0f3!important}
+#notificationCenter .pp-notice p{color:#dce1e6!important}#notificationCenter .pp-notice small{color:#aeb5bd!important}
+#notificationCenter .pp-notice-level{background:#30363d!important;color:#e0e5ea!important}
+#notificationCenter h3{color:#eef0f2!important}
+.fu-head h2,.fu-card h3{color:#eef0f2!important}
+.fu-mark,.fu-tabs button.active{border-color:#8b949e!important;color:#f2f4f6!important}
+.fu-tabs button.active{background:#343a42!important;box-shadow:inset 0 -2px #c4cbd2!important}
+.fu-card,.fu-stat,.fu-status{background:#191c20!important;border-color:#414850!important}
+.fu-card input,.fu-card select,.fu-card textarea{background:#202429!important;border-color:#515962!important;color:#f0f2f4!important}
+.fu-person b,.fu-info-row b{color:#eef0f2!important}
+@media(max-width:760px){.app-admin-bottom button{background:transparent!important}}
+</style>
+
 </head>
 <body>
 <header><div class="admin-app-head"><div><h1>PRAVEEN PHARMA</h1><p>Admin Dashboard · Medicine Catalogue</p></div><button id="installAdminApp" class="secondary" type="button" hidden>Install Admin App</button></div></header>
