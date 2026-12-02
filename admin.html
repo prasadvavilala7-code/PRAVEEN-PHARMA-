@@ -152,7 +152,7 @@ main{max-width:1320px!important}
 .fu-checklist{padding-left:20px;color:#b8b5cc;font-size:12px;line-height:2}
 @media(max-width:650px){.fu-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.fu-head{flex-direction:column}.fu-row{align-items:flex-start;flex-direction:column}.fu-actions{justify-content:flex-start}.fu-card-title{align-items:flex-start;flex-direction:column}.fu-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.fu-tabs button{width:100%;margin:0!important}.fu-card .row{grid-template-columns:1fr}}
 </style>
-<link rel="manifest" href="./admin-app.webmanifest"><meta name="theme-color" content="#102b43"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./admin-app.webmanifest"><meta name="theme-color" content="#176b42"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 /* Keep original medicine photos visible in Admin catalogue and previews. */
 /* Admin medicine-photo preview and enlarge viewer */
@@ -162,8 +162,80 @@ main{max-width:1320px!important}
 #photoEditPreview .tile img:hover{transform:scale(1.025)!important;box-shadow:0 5px 14px rgba(16,43,73,.12)!important}
 @media(max-width:640px){#followupPanel .fu-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#reportsPanel .row{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="./premium-admin.css">
+
 <style id="premium-notification-center">#notificationCenter .pp-notice{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:15px 17px;margin:9px 0;border:1px solid #dce6ee;border-radius:13px;background:#fff}#notificationCenter .pp-notice.high{border-left:4px solid #b94a48;background:#fffafa}#notificationCenter .pp-notice.medium{border-left:4px solid #c69a3b;background:#fffdf7}#notificationCenter .pp-notice p{margin:4px 0;color:#18364a}#notificationCenter .pp-notice small{color:#68798b}#notificationCenter .pp-notice-level{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.08em;color:#173d5b;background:#edf3f7;border-radius:20px;padding:6px 9px}#notificationCenter .pp-notice.high .pp-notice-level{background:#fae8e7;color:#963a38}#notificationCenter .pp-notice.medium .pp-notice-level{background:#f8f0dc;color:#805d18}#notificationSummary{margin:14px 0}#notificationCenter h3{margin:22px 0 9px;color:#102b49}@media(max-width:640px){#notificationCenter .pp-notice{align-items:flex-start;flex-direction:column}#notificationCenter .pp-notice-level{align-self:flex-start}}</style>
+
+<style id="restore-old-green-white-admin-theme">
+/* Restore the original PRAVEEN PHARMA green-and-white Admin appearance.
+   Presentation only: preserve all current sections, scripts and data flows. */
+:root{font-family:Arial,Helvetica,sans-serif;color:#24352d;background:#f5f8f5}
+html,body{background:#f5f8f5!important;color:#24352d!important}
+body{font-family:Arial,Helvetica,sans-serif!important}
+header{background:#fff!important;color:#1f3b2d!important;border:0!important;border-bottom:1px solid #e0e9e1!important;box-shadow:0 2px 8px #183d2410!important}
+header h1{color:#176b42!important;letter-spacing:.3px!important}
+header p{color:#718076!important}
+main{max-width:1180px!important}
+.panel,.content-area>.panel{background:#fff!important;color:#24352d!important;border:1px solid #e1e9e2!important;border-radius:12px!important;box-shadow:0 2px 8px #183d2408!important}
+h2,.panel h2{color:#245b3b!important}
+h3,.panel h3{color:#315b40!important}
+p,.panel p{color:inherit}
+.muted{color:#738078!important}
+input,select,textarea,.formula-editor{background:#fff!important;color:#24352d!important;border:1px solid #d5e1d7!important;border-radius:8px!important;box-shadow:none!important}
+input:focus,select:focus,textarea:focus,.formula-editor:focus{outline:2px solid #21834a25!important;border-color:#25834d!important;box-shadow:none!important}
+button{background:#21834a!important;color:#fff!important;border:1px solid #21834a!important;border-radius:8px!important;box-shadow:none!important}
+button:hover{background:#176b3a!important;filter:none!important;transform:none!important}
+button.secondary{background:#edf5ee!important;color:#23623c!important;border:1px solid #d3e5d6!important}
+button.secondary:hover{background:#e2f0e5!important}
+button.danger{background:#b42318!important;color:#fff!important;border-color:#b42318!important}
+a{color:#237344!important}
+.admin-nav{background:#fff!important;color:#245b3b!important;border:1px solid #e1e9e2!important;border-radius:12px!important;box-shadow:0 2px 8px #183d2408!important}
+.admin-nav h3{color:#245b3b!important;letter-spacing:.3px!important;text-transform:none!important}
+.admin-nav button{background:transparent!important;color:#315b40!important;border:1px solid transparent!important;box-shadow:none!important}
+.admin-nav button:hover,.admin-nav button.active{background:#edf5ee!important;color:#176b42!important;border-color:#d3e5d6!important}
+.admin-nav button.active{box-shadow:inset 3px 0 #21834a!important}
+.stat,#dashboardHome .stat{background:#fff!important;border:1px solid #e1e9e2!important;border-radius:12px!important;box-shadow:0 2px 8px #183d2408!important}
+.stat strong,#dashboardHome .stat strong{color:#176b42!important}
+.stat span,#dashboardHome .stat span{color:#738078!important}
+#dashboardHome{background:#fff!important;border:1px solid #e1e9e2!important;border-radius:12px!important;box-shadow:0 2px 8px #183d2408!important}
+#dashboardHome>h2:before{color:#21834a!important}
+#dashboardHome>.panel{background:#fff!important;border-color:#e1e9e2!important;box-shadow:0 2px 8px #183d2408!important}
+#dashboardHome #dashboardStatus{background:#f0f7f1!important;border:1px solid #d9e8dc!important;color:#315b40!important}
+#siteLinks .row a{background:#f0f7f1!important;color:#245b3b!important;border:1px solid #d9e8dc!important}
+#siteLinks .row a:hover{background:#e5f2e7!important}
+#editor,#catalogue{border-top:3px solid #2b8a50!important}
+#retailerRequests,#approvedRetailers,#ordersPanel{border-top:3px solid #d8e9dc!important}
+#notificationCenter .pp-notice{background:#fff!important;border:1px solid #e1e9e2!important;border-radius:10px!important;color:#24352d!important}
+#notificationCenter .pp-notice.high{background:#fffafa!important;border-left:4px solid #b42318!important}
+#notificationCenter .pp-notice.medium{background:#fffdf5!important;border-left:4px solid #c58a18!important}
+#notificationCenter .pp-notice-level{color:#245b3b!important}
+#followupPanel{background:transparent!important;color:#24352d!important}
+#followupPanel .fu-head h2{color:#245b3b!important}
+#followupPanel .fu-mark{background:#f0f7f1!important;border:1px solid #d9e8dc!important;color:#23623c!important}
+#followupPanel .fu-stat,#followupPanel .fu-card,#followupPanel .fu-status{background:#fff!important;border:1px solid #e1e9e2!important;color:#24352d!important;box-shadow:0 2px 8px #183d2408!important}
+#followupPanel .fu-stat strong,#followupPanel .fu-card h3,#followupPanel .fu-person b,#followupPanel .fu-info-row b{color:#245b3b!important}
+#followupPanel .fu-stat span,#followupPanel .fu-person small,#followupPanel .fu-info-row,#followupPanel .fu-checklist{color:#738078!important}
+#followupPanel .fu-card label{color:#315b40!important}
+#followupPanel .fu-card input,#followupPanel .fu-card select,#followupPanel .fu-card textarea{background:#fff!important;color:#24352d!important;border-color:#d5e1d7!important}
+#followupPanel .fu-tabs button{background:#edf5ee!important;border:1px solid #d3e5d6!important;color:#23623c!important}
+#followupPanel .fu-tabs button.active{background:#21834a!important;border-color:#21834a!important;color:#fff!important;box-shadow:none!important}
+#followupPanel .fu-row,#followupPanel .fu-info-row{border-color:#e1e9e2!important}
+#followupPanel .fu-pill.ok{background:#e6f5eb!important;color:#176b42!important}
+#followupPanel .fu-pill.off{background:#fff0f0!important;color:#a83232!important}
+#followupPanel .fu-pill.wait{background:#fff7df!important;color:#8a6416!important}
+.app-admin-bottom{background:#fff!important;border-top:1px solid #e0e9e1!important;box-shadow:0 -5px 18px #183d2410!important}
+.app-admin-bottom button{background:transparent!important;color:#245b3b!important;box-shadow:none!important}
+.app-admin-bottom button:active{background:#edf5ee!important}
+@media(max-width:760px){
+ main{padding:14px 10px 28px!important}
+ .admin-shell{grid-template-columns:1fr!important}
+ .admin-nav{position:static!important}
+ .admin-nav .nav-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .admin-nav button{justify-content:center;text-align:center;font-size:12px!important}
+ #dashboardHome .stats,.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .panel{padding:15px!important;border-radius:10px!important}
+}
+</style>
+
 </head>
 <body>
 <header><div class="admin-app-head"><div><h1>PRAVEEN PHARMA</h1><p>Admin Dashboard · Medicine Catalogue</p></div><button id="installAdminApp" class="secondary" type="button" hidden>Install Admin App</button></div></header>
