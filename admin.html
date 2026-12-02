@@ -293,7 +293,7 @@ input:focus,select:focus,textarea:focus{border-color:#c2c9d0!important;box-shado
 <button type="button" data-section="dashboardHome" class="active">▦ Dashboard</button>
 <button type="button" data-section="catalogue">▣ Medicine Details</button><button type="button" data-section="photoEditStudio">▧ Photo Edit</button><button type="button" data-section="photoRemoveHub">▧ Photo Remove</button><button type="button" data-section="medicinePublishHub">✓ Publishing</button><button type="button" data-section="medicineDeleteHub">⌫ Medicine Delete</button><button type="button" data-section="medicineCompanies">🏢 Companies</button><button type="button" data-section="godamStockHub">▣ GODAM STOCK</button>
 
-<button type="button" data-section="retailerRequests">♙ Retailers</button><button type="button" data-section="publicWebsiteRequests">✉ Website Requests</button><button type="button" data-section="accountsHub">▤ Accounts & Ledger</button><button type="button" data-section="supplierHub">▣ Suppliers & Purchase</button>
+<button type="button" data-section="publicWebsiteRequests">✉ Website Requests</button><button type="button" data-section="supplierHub">▣ Suppliers & Purchase</button>
 <button type="button" data-section="ordersPanel">▣ Orders</button>
 <button type="button" data-section="notificationCenter">♧ Notifications</button>
 <button type="button" data-section="followupPanel">◉ Follow-up</button>
@@ -306,7 +306,7 @@ input:focus,select:focus,textarea:focus{border-color:#c2c9d0!important;box-shado
 </div>
 <button type="button" id="navLogout" class="secondary">↪ Sign out</button>
 </aside>
-<nav class="app-admin-bottom" aria-label="Admin quick navigation"><button type="button" data-section="dashboardHome">▦<br>Home</button><button type="button" data-section="catalogue">▣<br>Medicines</button><button type="button" data-section="ordersPanel">▤<br>Orders</button><button type="button" data-section="retailerRequests">♙<br>Retailers</button></nav>
+<nav class="app-admin-bottom" aria-label="Admin quick navigation"><button type="button" data-section="dashboardHome">▦<br>Home</button><button type="button" data-section="catalogue">▣<br>Medicines</button><button type="button" data-section="ordersPanel">▤<br>Orders</button></nav>
 <div class="content-area">
 <section class="panel" id="dashboardHome">
 <div class="dash-topline"><div><span class="dash-eyebrow">PRAVEEN PHARMA / ADMIN</span><h2>Dashboard</h2><p class="muted">Medicine catalogue overview and recent workspace activity.</p></div><div class="dash-date">ADMIN CONTROL CENTRE</div></div>
@@ -709,7 +709,7 @@ function showAdminSection(id){
  if(id==="godamStockHub"){loadGodamStockFile();loadGodamStockRows();}
  if(id==="publicWebsiteRequests")loadWebsiteRequests();
  if(id==="followupPanel"&&window.initFollowupModule)window.initFollowupModule();
- const ids=["dashboardHome","siteLinks","publicWebsiteRequests","retailerRequests","approvedRetailers","accountsHub","supplierHub","ordersPanel","followupPanel","notificationCenter","masterSettings","reportsPanel","activityPanel","backupPanel","editor","catalogue","medicineCompanies","photoEditStudio","photoRemoveHub","medicinePublishHub","medicineDeleteHub","godamStockHub"];
+ const ids=["dashboardHome","siteLinks","publicWebsiteRequests","supplierHub","ordersPanel","followupPanel","notificationCenter","masterSettings","reportsPanel","activityPanel","backupPanel","editor","catalogue","medicineCompanies","photoEditStudio","photoRemoveHub","medicinePublishHub","medicineDeleteHub","godamStockHub"];
  ids.forEach(x=>{const el=$(x);if(el)el.hidden=x!==id;});
  document.querySelectorAll("[data-section]").forEach(b=>b.classList.toggle("active",b.dataset.section===id||(id==="approvedRetailers"&&b.dataset.section==="retailerRequests")));
 }
