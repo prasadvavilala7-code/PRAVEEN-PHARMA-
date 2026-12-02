@@ -1323,6 +1323,8 @@ async function loadNotificationCenter(){
  status.textContent="Checking current stock and activity alerts…";
  box.innerHTML='<p class="muted">Loading existing records…</p>';
  await loadGodamStockRows();
+ const stockList=$("godamStockList");
+ if(stockList?.textContent.startsWith("Stock database error:")){status.textContent="Stock alerts unavailable: "+stockList.textContent;summary.innerHTML="";box.innerHTML='<p class="muted">Could not verify current stock or expiry alerts. Please check the Godam Stock connection.</p>';return;}
  const alerts=[];
  (godamRows||[]).forEach(row=>{
   const stock=godamTotals(row).boxes,stockState=godamStockStatus(stock),expiry=godamExpiryStatus(row.expiry_date);
@@ -1349,8 +1351,14 @@ async function loadReports(){
  const errors=[orders.error,retailers.error,meds.error].filter(Boolean);
  if(errors.length){$("reportSummary").textContent="Report query issue: "+errors.map(e=>e.message).join(" | ");return;}
  const os=orders.data||[],rs=retailers.data||[],ms=meds.data||[];
- const total=os.reduce((n,o)=>n+Number(o.grand_total||0),0),today=new Date().toDateString(),todayOrders=os.filter(o=>new Date(o.created_at).toDateString()===today);
- $("reportSummary").innerHTML='<div class="row"><div><b>Orders</b><p>'+os.length+'</p></div><div><b>Order value (all time)</b><p>₹'+total.toFixed(2)+'</p></div><div><b>Today orders</b><p>'+todayOrders.length+'</p></div><div><b>Retailers</b><p>'+rs.length+' total · '+rs.filter(r=>r.approval_status==="approved").length+' approved</p></div><div><b>Medicines</b><p>'+ms.length+' total · '+ms.filter(m=>m.is_active!==false).length+' active</p></div></div>';
+ const now=new Date(),today=now.toDateString(),monthStart=new Date(now.getFullYear(),now.getMonth(),1);
+ const todayOrders=os.filter(o=>new Date(o.created_at).toDateString()===today);
+ const monthOrders=os.filter(o=>new Date(o.created_at)>=monthStart);
+ const total=os.reduce((n,o)=>n+Number(o.grand_total||0),0);
+ const monthValue=monthOrders.reduce((n,o)=>n+Number(o.grand_total||0),0);
+ const statuses={};os.forEach(o=>{const key=String(o.order_status||"Unknown");statuses[key]=(statuses[key]||0)+1;});
+ const statusHtml=Object.entries(statuses).sort((a,b)=>b[1]-a[1]).map(([name,count])=>'<span class="dash-pill">'+esc(name)+': '+count+'</span>').join(" ")||'<span class="muted">No order statuses recorded.</span>';
+ $("reportSummary").innerHTML='<div class="row"><div><b>Orders · All time</b><p>'+os.length.toLocaleString("en-IN")+'</p></div><div><b>Order value · All time</b><p>₹'+total.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})+'</p></div><div><b>Orders · Today</b><p>'+todayOrders.length.toLocaleString("en-IN")+'</p></div><div><b>Orders · This month</b><p>'+monthOrders.length.toLocaleString("en-IN")+'</p></div><div><b>Order value · This month</b><p>₹'+monthValue.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})+'</p></div><div><b>Retailers</b><p>'+rs.length.toLocaleString("en-IN")+' total · '+rs.filter(r=>r.approval_status==="approved").length+' approved</p></div><div><b>Medicines</b><p>'+ms.length.toLocaleString("en-IN")+' total · '+ms.filter(m=>m.is_active!==false).length+' active</p></div></div><h3>Order status breakdown</h3><div class="dash-toolbar">'+statusHtml+'</div><p class="muted">Figures are calculated from records visible to the signed-in Admin. Order value is not profit.</p>';
 }
 async function exportBackup(){
  $("healthStatus").textContent="Preparing export…";
