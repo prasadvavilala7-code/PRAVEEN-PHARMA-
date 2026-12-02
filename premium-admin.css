@@ -1,0 +1,30 @@
+/* PRAVEEN PHARMA premium admin theme — visual-only overrides. */
+:root{
+  --pp-premium-navy:#102b49;
+  --pp-premium-navy-deep:#0a1f37;
+  --pp-premium-gold:#c9a85e;
+  --pp-premium-gold-soft:#f7f1e3;
+  --pp-premium-ink:#1b2c40;
+  --pp-premium-muted:#68798b;
+  --pp-premium-line:#dfe6ee;
+  --pp-premium-bg:#f4f7fb;
+}
+html,body{background:var(--pp-premium-bg)!important;color:var(--pp-premium-ink)!important}
+header{background:linear-gradient(115deg,var(--pp-premium-navy-deep),var(--pp-premium-navy))!important;border-bottom:3px solid var(--pp-premium-gold)!important;box-shadow:0 8px 24px #102b4918!important}
+header h1{color:#fff!important;letter-spacing:.04em!important}
+header p{color:#dce6f0!important}
+main{max-width:1240px!important}
+.panel{background:#fff!important;border:1px solid var(--pp-premium-line)!important;border-radius:15px!important;box-shadow:0 8px 26px rgba(16,43,73,.055)!important}
+h2,h3{color:var(--pp-premium-navy)!important}
+input,select,textarea{border-color:#d4deea!important;border-radius:9px!important;color:var(--pp-premium-ink)!important}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(201,168,94,.2)!important;border-color:var(--pp-premium-gold)!important}
+button{background:var(--pp-premium-navy)!important;color:#fff!important;border:1px solid var(--pp-premium-navy)!important;border-radius:9px!important;box-shadow:0 3px 9px rgba(16,43,73,.1)}
+button:hover{background:#1b456d!important}
+button.secondary{background:var(--pp-premium-gold-soft)!important;color:var(--pp-premium-navy)!important;border-color:#e6d6ad!important;box-shadow:none}
+button.secondary:hover{background:#efe4c9!important}
+button.danger{background:#a83232!important;border-color:#a83232!important;color:#fff!important}
+a{color:#315f89}
+.muted{color:var(--pp-premium-muted)!important}
+hr{border:0;border-top:1px solid var(--pp-premium-line)}
+table th{background:#edf2f7;color:var(--pp-premium-navy)}
+@media(max-width:640px){.panel{border-radius:12px!important}}
