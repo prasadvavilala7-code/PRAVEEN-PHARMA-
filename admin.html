@@ -152,7 +152,7 @@ main{max-width:1320px!important}
 .fu-checklist{padding-left:20px;color:#b8b5cc;font-size:12px;line-height:2}
 @media(max-width:650px){.fu-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.fu-head{flex-direction:column}.fu-row{align-items:flex-start;flex-direction:column}.fu-actions{justify-content:flex-start}.fu-card-title{align-items:flex-start;flex-direction:column}.fu-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.fu-tabs button{width:100%;margin:0!important}.fu-card .row{grid-template-columns:1fr}}
 </style>
-<link rel="manifest" href="./admin-app.webmanifest"><meta name="theme-color" content="#176b42"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./admin-app.webmanifest"><meta name="theme-color" content="#10111b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 /* Keep original medicine photos visible in Admin catalogue and previews. */
 /* Admin medicine-photo preview and enlarge viewer */
@@ -165,77 +165,33 @@ main{max-width:1320px!important}
 
 <style id="premium-notification-center">#notificationCenter .pp-notice{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:15px 17px;margin:9px 0;border:1px solid #dce6ee;border-radius:13px;background:#fff}#notificationCenter .pp-notice.high{border-left:4px solid #b94a48;background:#fffafa}#notificationCenter .pp-notice.medium{border-left:4px solid #c69a3b;background:#fffdf7}#notificationCenter .pp-notice p{margin:4px 0;color:#18364a}#notificationCenter .pp-notice small{color:#68798b}#notificationCenter .pp-notice-level{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.08em;color:#173d5b;background:#edf3f7;border-radius:20px;padding:6px 9px}#notificationCenter .pp-notice.high .pp-notice-level{background:#fae8e7;color:#963a38}#notificationCenter .pp-notice.medium .pp-notice-level{background:#f8f0dc;color:#805d18}#notificationSummary{margin:14px 0}#notificationCenter h3{margin:22px 0 9px;color:#102b49}@media(max-width:640px){#notificationCenter .pp-notice{align-items:flex-start;flex-direction:column}#notificationCenter .pp-notice-level{align-self:flex-start}}</style>
 
-<style id="restore-old-green-white-admin-theme">
-/* Restore the original PRAVEEN PHARMA green-and-white Admin appearance.
-   Presentation only: preserve all current sections, scripts and data flows. */
-:root{font-family:Arial,Helvetica,sans-serif;color:#24352d;background:#f5f8f5}
-html,body{background:#f5f8f5!important;color:#24352d!important}
-body{font-family:Arial,Helvetica,sans-serif!important}
-header{background:#fff!important;color:#1f3b2d!important;border:0!important;border-bottom:1px solid #e0e9e1!important;box-shadow:0 2px 8px #183d2410!important}
-header h1{color:#176b42!important;letter-spacing:.3px!important}
-header p{color:#718076!important}
-main{max-width:1180px!important}
-.panel,.content-area>.panel{background:#fff!important;color:#24352d!important;border:1px solid #e1e9e2!important;border-radius:12px!important;box-shadow:0 2px 8px #183d2408!important}
-h2,.panel h2{color:#245b3b!important}
-h3,.panel h3{color:#315b40!important}
-p,.panel p{color:inherit}
-.muted{color:#738078!important}
-input,select,textarea,.formula-editor{background:#fff!important;color:#24352d!important;border:1px solid #d5e1d7!important;border-radius:8px!important;box-shadow:none!important}
-input:focus,select:focus,textarea:focus,.formula-editor:focus{outline:2px solid #21834a25!important;border-color:#25834d!important;box-shadow:none!important}
-button{background:#21834a!important;color:#fff!important;border:1px solid #21834a!important;border-radius:8px!important;box-shadow:none!important}
-button:hover{background:#176b3a!important;filter:none!important;transform:none!important}
-button.secondary{background:#edf5ee!important;color:#23623c!important;border:1px solid #d3e5d6!important}
-button.secondary:hover{background:#e2f0e5!important}
-button.danger{background:#b42318!important;color:#fff!important;border-color:#b42318!important}
-a{color:#237344!important}
-.admin-nav{background:#fff!important;color:#245b3b!important;border:1px solid #e1e9e2!important;border-radius:12px!important;box-shadow:0 2px 8px #183d2408!important}
-.admin-nav h3{color:#245b3b!important;letter-spacing:.3px!important;text-transform:none!important}
-.admin-nav button{background:transparent!important;color:#315b40!important;border:1px solid transparent!important;box-shadow:none!important}
-.admin-nav button:hover,.admin-nav button.active{background:#edf5ee!important;color:#176b42!important;border-color:#d3e5d6!important}
-.admin-nav button.active{box-shadow:inset 3px 0 #21834a!important}
-.stat,#dashboardHome .stat{background:#fff!important;border:1px solid #e1e9e2!important;border-radius:12px!important;box-shadow:0 2px 8px #183d2408!important}
-.stat strong,#dashboardHome .stat strong{color:#176b42!important}
-.stat span,#dashboardHome .stat span{color:#738078!important}
-#dashboardHome{background:#fff!important;border:1px solid #e1e9e2!important;border-radius:12px!important;box-shadow:0 2px 8px #183d2408!important}
-#dashboardHome>h2:before{color:#21834a!important}
-#dashboardHome>.panel{background:#fff!important;border-color:#e1e9e2!important;box-shadow:0 2px 8px #183d2408!important}
-#dashboardHome #dashboardStatus{background:#f0f7f1!important;border:1px solid #d9e8dc!important;color:#315b40!important}
-#siteLinks .row a{background:#f0f7f1!important;color:#245b3b!important;border:1px solid #d9e8dc!important}
-#siteLinks .row a:hover{background:#e5f2e7!important}
-#editor,#catalogue{border-top:3px solid #2b8a50!important}
-#retailerRequests,#approvedRetailers,#ordersPanel{border-top:3px solid #d8e9dc!important}
-#notificationCenter .pp-notice{background:#fff!important;border:1px solid #e1e9e2!important;border-radius:10px!important;color:#24352d!important}
-#notificationCenter .pp-notice.high{background:#fffafa!important;border-left:4px solid #b42318!important}
-#notificationCenter .pp-notice.medium{background:#fffdf5!important;border-left:4px solid #c58a18!important}
-#notificationCenter .pp-notice-level{color:#245b3b!important}
-#followupPanel{background:transparent!important;color:#24352d!important}
-#followupPanel .fu-head h2{color:#245b3b!important}
-#followupPanel .fu-mark{background:#f0f7f1!important;border:1px solid #d9e8dc!important;color:#23623c!important}
-#followupPanel .fu-stat,#followupPanel .fu-card,#followupPanel .fu-status{background:#fff!important;border:1px solid #e1e9e2!important;color:#24352d!important;box-shadow:0 2px 8px #183d2408!important}
-#followupPanel .fu-stat strong,#followupPanel .fu-card h3,#followupPanel .fu-person b,#followupPanel .fu-info-row b{color:#245b3b!important}
-#followupPanel .fu-stat span,#followupPanel .fu-person small,#followupPanel .fu-info-row,#followupPanel .fu-checklist{color:#738078!important}
-#followupPanel .fu-card label{color:#315b40!important}
-#followupPanel .fu-card input,#followupPanel .fu-card select,#followupPanel .fu-card textarea{background:#fff!important;color:#24352d!important;border-color:#d5e1d7!important}
-#followupPanel .fu-tabs button{background:#edf5ee!important;border:1px solid #d3e5d6!important;color:#23623c!important}
-#followupPanel .fu-tabs button.active{background:#21834a!important;border-color:#21834a!important;color:#fff!important;box-shadow:none!important}
-#followupPanel .fu-row,#followupPanel .fu-info-row{border-color:#e1e9e2!important}
-#followupPanel .fu-pill.ok{background:#e6f5eb!important;color:#176b42!important}
-#followupPanel .fu-pill.off{background:#fff0f0!important;color:#a83232!important}
-#followupPanel .fu-pill.wait{background:#fff7df!important;color:#8a6416!important}
-.app-admin-bottom{background:#fff!important;border-top:1px solid #e0e9e1!important;box-shadow:0 -5px 18px #183d2410!important}
-.app-admin-bottom button{background:transparent!important;color:#245b3b!important;box-shadow:none!important}
-.app-admin-bottom button:active{background:#edf5ee!important}
-@media(max-width:760px){
- main{padding:14px 10px 28px!important}
- .admin-shell{grid-template-columns:1fr!important}
- .admin-nav{position:static!important}
- .admin-nav .nav-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- .admin-nav button{justify-content:center;text-align:center;font-size:12px!important}
- #dashboardHome .stats,.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- .panel{padding:15px!important;border-radius:10px!important}
-}
-</style>
+<style id="dashboard-v2-dark-purple">
 
+:root{--dash-bg:#10111b;--dash-surface:#191b29;--dash-line:#303249;--dash-text:#f2f1fa;--dash-muted:#a3a4b8;--dash-purple:#8b70f5;--dash-purple-soft:#292342}
+body{background:var(--dash-bg)!important;color:var(--dash-text)!important}header{background:#151725!important;border-bottom:1px solid var(--dash-line)!important;box-shadow:none!important}header h1{color:#f7f5ff!important}header p{color:#a9a9bf!important}
+.admin-nav{background:#171927!important;border:1px solid #292c40!important;border-radius:15px!important;box-shadow:none!important}.admin-nav h3{color:#aaa1d9!important}.admin-nav button{color:#bfc0d2!important;border-radius:9px!important}.admin-nav button:hover,.admin-nav button.active{background:#29243e!important;border-color:#49406d!important;color:#fff!important}.admin-nav button.active{box-shadow:inset 3px 0 var(--dash-purple)!important}
+.content-area>.panel:not(#dashboardHome),#loginPanel,#adminResetPasswordPanel{background:var(--dash-surface)!important;border-color:var(--dash-line)!important;color:var(--dash-text)!important}
+#dashboardHome{background:transparent!important;border:0!important;box-shadow:none!important;padding:5px 2px 24px!important;color:var(--dash-text)!important}#dashboardHome .dash-topline{border:0!important;padding:8px 0 14px!important}#dashboardHome .dash-eyebrow{color:#a998ff!important;letter-spacing:.15em!important}#dashboardHome .dash-topline h2{color:#f5f3ff!important;font-size:28px!important}#dashboardHome .dash-topline p{color:var(--dash-muted)!important}#dashboardHome .dash-date{background:#211d35!important;color:#c9bcff!important;border:1px solid #40375f!important}
+#dashboardHome .dash-toolbar{display:flex;align-items:center;gap:12px;margin:12px 0 22px}#dashboardHome .dash-search{display:flex;align-items:center;gap:9px;flex:1;min-width:0;background:var(--dash-surface)!important;border:1px solid var(--dash-line);border-radius:10px;padding:0 12px;color:#aaa1d9}#dashboardHome .dash-search input{margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#f4f2ff!important;min-height:44px!important}#dashboardHome .dash-search input::placeholder{color:#85869e}#dashboardHome .dash-toolbar>button{background:var(--dash-purple)!important;color:#fff!important;white-space:nowrap}
+#dashboardHome .dash-section-label{color:#9b9cb1!important;margin:12px 0!important}#dashboardHome .stats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}#dashboardHome .stats .stat:nth-child(n+3){display:flex!important}#dashboardHome .stat{background:var(--dash-surface)!important;border:1px solid var(--dash-line)!important;border-radius:12px!important;min-height:112px!important;box-shadow:none!important}#dashboardHome .dash-stat-icon{background:var(--dash-purple-soft)!important;color:#b5a5ff!important}#dashboardHome .stat strong{color:#f7f4ff!important;font-size:29px!important}#dashboardHome .stat>span:last-child{color:var(--dash-muted)!important}
+#dashboardHome .dash-main-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,.85fr);gap:14px;margin-top:16px}#dashboardHome .dash-table-panel,#dashboardHome .dash-activity-panel{min-width:0;background:var(--dash-surface)!important;border:1px solid var(--dash-line)!important;border-radius:13px!important;padding:17px!important}#dashboardHome .dash-panel-heading{margin-bottom:13px}#dashboardHome .dash-panel-heading h3{color:#f1effb!important;font-size:16px!important}#dashboardHome .dash-view-all,#dashboardHome .dash-activity-link{background:#25213a!important;color:#c9bdff!important;border:1px solid #443a65!important}
+#dashboardHome .dash-table-wrap{overflow-x:auto}#dashboardHome .dash-medicine-table{width:100%;border-collapse:collapse;min-width:490px;font-size:12px}#dashboardHome .dash-medicine-table th{text-align:left;color:#9293aa;font-size:10px;text-transform:uppercase;letter-spacing:.08em;padding:11px 9px;border-bottom:1px solid var(--dash-line)}#dashboardHome .dash-medicine-table td{padding:12px 9px;border-bottom:1px solid #292b3d;color:#deddec;vertical-align:middle}#dashboardHome .dash-medicine-table td:first-child strong{display:block;color:#f4f2fc;font-size:12px}#dashboardHome .dash-medicine-table td:first-child small{display:block;color:#9293aa;margin-top:3px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dashboardHome .dash-pill{display:inline-block;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:700}#dashboardHome .dash-pill.is-published{background:#17372f;color:#80d9b3}#dashboardHome .dash-pill.is-draft{background:#382d1c;color:#e6c27c}#dashboardHome .dash-edit-btn{padding:6px 10px!important;min-height:30px!important;background:#29243e!important;border:1px solid #49406d!important;color:#c9bdff!important}
+#dashboardHome .dash-activity-item{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid #2b2d40}#dashboardHome .dash-activity-mark{color:var(--dash-purple);font-size:22px;line-height:1}#dashboardHome .dash-activity-item strong{display:block;color:#e8e6f4;font-size:12px}#dashboardHome .dash-activity-item small{display:block;color:#9293aa;font-size:10px;margin-top:4px}#dashboardHome .dash-live-dot{width:8px;height:8px;border-radius:50%;background:#75d6a7;box-shadow:0 0 0 4px #1e3a34}#dashboardHome .dash-empty{color:#9293aa;padding:14px 8px;font-size:12px}#dashboardHome .dash-activity-link{width:100%;margin-top:14px!important}
+#dashboardHome .dash-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px}#dashboardHome #dashboardStatus{background:transparent!important;border:0!important;padding:0!important;color:#9293aa!important}#dashboardHome .dash-shortcuts{display:flex;gap:7px;flex-wrap:wrap}#dashboardHome .dash-shortcuts button{background:#202235!important;border:1px solid var(--dash-line)!important;color:#c7c3dc!important;padding:8px 11px!important;font-size:11px}#dashboardHome .dash-lower-grid{display:none!important}
+button{background:#765be0!important;color:#fff!important}button.secondary{background:#29243e!important;color:#d2c8ff!important;border:1px solid #49406d!important}input,select,textarea{background:#202235!important;color:#f0eef9!important;border-color:#3a3c53!important}input::placeholder,textarea::placeholder{color:#85869e!important}.panel h2,.panel h3{color:#f0eef9!important}.muted{color:#a3a4b8!important}.app-admin-bottom{background:#171927ed!important;border-top:1px solid #303249!important}.app-admin-bottom button{color:#d5d2e8!important}
+@media(max-width:850px){#dashboardHome .dash-main-grid{grid-template-columns:1fr}}@media(max-width:760px){#dashboardHome .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:600px){#dashboardHome{padding:0 0 18px!important}#dashboardHome .dash-topline h2{font-size:23px!important}#dashboardHome .dash-toolbar{align-items:stretch;flex-direction:column}#dashboardHome .dash-toolbar>button{width:100%}#dashboardHome .stat{min-height:96px!important;padding:12px!important}#dashboardHome .stat strong{font-size:24px!important}#dashboardHome .dash-table-panel,#dashboardHome .dash-activity-panel{padding:12px!important}#dashboardHome .dash-footer{align-items:flex-start;flex-direction:column}#dashboardHome .dash-shortcuts{width:100%}#dashboardHome .dash-shortcuts button{flex:1}}
+
+</style>
+<style id="black-purple-notification-theme">
+#notificationCenter .pp-notice{background:#191b29!important;border-color:#303249!important;color:#f2f1fa!important}
+#notificationCenter .pp-notice p{color:#e3e1ef!important}#notificationCenter .pp-notice small{color:#a3a4b8!important}
+#notificationCenter .pp-notice-level{background:#292342!important;color:#c9bcff!important}
+#notificationCenter .pp-notice.high{background:#281d29!important;border-left-color:#e16b78!important}
+#notificationCenter .pp-notice.medium{background:#29251d!important;border-left-color:#c69a3b!important}
+#notificationCenter h3{color:#f0eef9!important}
+#notificationSummary{color:#a3a4b8!important}
+</style>
 </head>
 <body>
 <header><div class="admin-app-head"><div><h1>PRAVEEN PHARMA</h1><p>Admin Dashboard · Medicine Catalogue</p></div><button id="installAdminApp" class="secondary" type="button" hidden>Install Admin App</button></div></header>
