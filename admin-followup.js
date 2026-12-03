@@ -291,7 +291,7 @@
       const due = new Date(base); due.setDate(due.getDate() + day);
       return {
         contact_id: contactId, channel: "automatic", scheduled_for: due.toISOString(),
-        status: "pending", message_override: byId("fuScheduleMessage").value.trim() || null,
+        status: "pending", message_override: addCustomerBrochureToMessage(contact, byId("fuScheduleMessage").value.trim() || "PRAVEEN PHARMA medicine update"),
         idempotency_key: "admin:" + contactId + ":" + base.toISOString().slice(0,10) + ":" + day
       };
     });
@@ -378,9 +378,11 @@
     if (FU_BULK.index >= FU_BULK.ids.length) { byId("fuBulkNext").disabled = true; byId("fuBulkProgress").textContent = "Completed: " + FU_BULK.ids.length + " WhatsApp chats opened. Send status is not confirmed by this page."; return; }
     const id = FU_BULK.ids[FU_BULK.index];
     const contact = FU.contacts.find(c => c.id === id);
-    const message = byId("fuManualMessage").value.trim();
+    const baseMessage = byId("fuManualMessage").value.trim();
     if (!contact || !contact.whatsapp_opt_in || contact.do_not_contact) { FU_BULK.index++; byId("fuBulkProgress").textContent = "Skipped a contact whose consent is no longer active."; return; }
-    if (!message) { say("Enter the bulk follow-up message first.", true); return; }
+    if (!baseMessage) { say("Enter the bulk follow-up message first.", true); return; }
+    if (!customerBrochureUrl(contact)) { FU_BULK.index++; byId("fuBulkProgress").textContent = "Skipped customer: assign shop specialties first."; return; }
+    const message = addCustomerBrochureToMessage(contact, baseMessage);
     const phone = normalizedPhone(contact.phone);
     if (phone.length < 10) { FU_BULK.index++; say("Skipped invalid phone number for " + contact.customer_name, true); return; }
     const opened = window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(message), "_blank", "");
@@ -399,12 +401,27 @@
     byId("fuManualSend").disabled = !allowed;
   }
 
+  function customerBrochureUrl(contact) {
+    const allowed = ["Skin","Ortho","Neuro","General Medicine","Pediatrics","Gynecology","Cardiology","Dental"];
+    const categories = (contact?.shop_categories || []).filter(x => allowed.includes(x));
+    if (!categories.length) return "";
+    return "https://prasadvavilala7-code.github.io/PRAVEEN-PHARMA-/brochure/?categories=" + encodeURIComponent(categories.join(","));
+  }
+
+  function addCustomerBrochureToMessage(contact, message) {
+    const url = customerBrochureUrl(contact);
+    if (!url) return message;
+    return message.trim() + "\n\nYour PRAVEEN PHARMA medicine brochure (updated for your shop): " + url;
+  }
+
   async function sendManual() {
     const contact = FU.contacts.find(c => c.id === byId("fuManualContact").value);
-    const message = byId("fuManualMessage").value.trim();
+    const baseMessage = byId("fuManualMessage").value.trim();
     if (!contact || !contact.whatsapp_opt_in || contact.do_not_contact) { say("Customer WhatsApp consent is required.", true); return; }
     if (FU.settings?.manual_enabled === false) { say("Manual follow-up is disabled in settings.", true); return; }
-    if (!message) { say("Enter a message first.", true); return; }
+    if (!baseMessage) { say("Enter a message first.", true); return; }
+    if (!customerBrochureUrl(contact)) { say("Assign this customer shop specialties first.", true); return; }
+    const message = addCustomerBrochureToMessage(contact, baseMessage);
     const phone = normalizedPhone(contact.phone);
     if (phone.length < 10) { say("Customer phone number is invalid.", true); return; }
     const url = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
