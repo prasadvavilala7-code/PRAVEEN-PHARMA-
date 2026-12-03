@@ -27,6 +27,7 @@
     if (tab === "automatic") renderAutomatic();
     if (tab === "manual") renderManual();
     if (tab === "history") loadHistory();
+    if (tab === "interest") loadInterestReport();
     if (tab === "settings") renderSettings();
   }
 
@@ -446,6 +447,64 @@
       const c = contacts[log.contact_id] || {};
       return '<div class="fu-row"><div class="fu-person"><b>' + escape(c.customer_name || "Customer") + ' · ' + escape(log.recipient_phone) + '</b><small>' + escape(dateLabel(log.created_at)) + ' · ' + escape(log.channel) + '</small><small>' + escape(log.message_text) + '</small></div><span class="fu-pill ' + (["sent","delivered","read"].includes(log.status) ? "ok" : "wait") + '">' + escape(log.status) + '</span></div>';
     }).join("") : '<p class="muted">No follow-up history yet.</p>';
+  }
+
+  async function loadInterestReport() {
+    const box = byId("fuInterestRows");
+    if (!box) return;
+    box.innerHTML = '<p class="muted">Loading customer interest…</p>';
+    const { data: events, error } = await db.from("brochure_interest_events")
+      .select("tracking_token,event_type,medicine_id,session_id,created_at")
+      .eq("event_type", "medicine_detail")
+      .order("created_at", { ascending: false }).limit(5000);
+    if (error) {
+      box.innerHTML = '<p class="muted">Interest report could not load: ' + escape(error.message) + '</p>';
+      return;
+    }
+    const rows = events || [];
+    const medicineIds = [...new Set(rows.map(x => x.medicine_id).filter(Boolean))];
+    let medicines = [];
+    if (medicineIds.length) {
+      const result = await db.from("medicines").select("id,name").in("id", medicineIds);
+      if (result.error) {
+        box.innerHTML = '<p class="muted">Medicine names could not be loaded: ' + escape(result.error.message) + '</p>';
+        return;
+      }
+      medicines = result.data || [];
+    }
+    const names = Object.fromEntries(medicines.map(m => [m.id, m.name]));
+    const contacts = Object.fromEntries(FU.contacts.map(c => [c.brochure_tracking_token, c]));
+    const perShop = new Map();
+    rows.forEach(event => {
+      const token = event.tracking_token;
+      const contact = contacts[token];
+      if (!contact) return;
+      const shop = perShop.get(token) || { contact, medicines: new Map(), sessions: new Set() };
+      const productSessions = shop.medicines.get(event.medicine_id) || new Set();
+      productSessions.add(event.session_id);
+      shop.medicines.set(event.medicine_id, productSessions);
+      shop.sessions.add(event.session_id);
+      perShop.set(token, shop);
+    });
+    const ranked = [...perShop.values()].map(shop => ({
+      contact: shop.contact,
+      totalSessions: shop.sessions.size,
+      products: [...shop.medicines.entries()].map(([id, sessions]) => ({
+        name: names[id] || "Medicine",
+        count: sessions.size
+      })).sort((x,y) => y.count - x.count)
+    })).sort((x,y) => (y.products[0]?.count || 0) - (x.products[0]?.count || 0));
+    if (!ranked.length) {
+      box.innerHTML = '<p class="muted">No personalized medicine-detail views recorded yet. Customers must open their own brochure link first.</p>';
+      return;
+    }
+    box.innerHTML = ranked.map(shop => {
+      const high = shop.products.filter(p => p.count >= 3);
+      const productHtml = shop.products.slice(0,5).map(p =>
+        '<div class="fu-info-row"><span>' + escape(p.name) + '</span><b>' + p.count + ' unique sessions' + (p.count >= 3 ? ' · High Interest' : '') + '</b></div>'
+      ).join("");
+      return '<div class="fu-card" style="margin:10px 0"><div class="fu-card-title"><div><h3>' + escape(shop.contact.shop_name || shop.contact.customer_name || "Customer") + '</h3><p class="muted">' + escape(shop.contact.customer_name || "") + ' · ' + escape((shop.contact.shop_categories || []).join(", ") || "No specialties") + '</p></div><span class="fu-pill ' + (high.length ? 'ok' : 'wait') + '">' + (high.length ? 'High Interest' : 'Browsing') + '</span></div><p class="muted">' + shop.totalSessions + ' unique brochure sessions · ' + shop.products.length + ' medicines viewed</p>' + productHtml + '</div>';
+    }).join("");
   }
 
   function updateStats() {
