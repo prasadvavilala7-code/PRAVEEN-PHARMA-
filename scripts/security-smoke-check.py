@@ -11,11 +11,13 @@ def require(condition, message):
         raise SystemExit("SECURITY CHECK FAILED: " + message)
     print("PASS: " + message)
 
-ids = re.findall(r'ADMIN_ID\s*=\s*["\']([^"\']+)', admin + "\n" + retailer)
-require(len(ids) == 2 and len(set(ids)) == 1, "Admin UUID is consistent in Admin and Retailer Portal")
+ids = re.findall(r'ADMIN_ID\\s*=\\s*["\\']([^"\\']+)', admin)
+require(len(ids) == 1, "Only the active Admin page contains the Admin UUID")
 require(ids[0] in master_sql and ids[0] in storage_sql, "Admin UUID matches settings/audit and storage SQL policies")
-require("sb_publishable_" in admin and "sb_publishable_" in retailer and "sb_publishable_" in public,
-        "Browser pages use publishable Supabase key")
+require("sb_publishable_" in admin and "sb_publishable_" in public,
+        "Active browser pages use the publishable Supabase key")
+require('http-equiv="refresh"' in retailer and 'url=./index.html' in retailer and 'location.replace("./index.html")' in retailer,
+        "Retired retailer portal redirects visitors to the public brochure")
 for name, source in [("admin.html", admin), ("retailer.html", retailer), ("index.html", public)]:
     require("service_role" not in source.lower() and "sb_secret_" not in source.lower(),
             name + " contains no service-role/secret key")
