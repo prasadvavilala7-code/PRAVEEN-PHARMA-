@@ -86,6 +86,7 @@ async function verifyMedicine(m: any, force = false) {
     }).eq("id", m.id);
     return { id: m.id, status: "not_verified", reason: "Official label has insufficient clinical details" };
   }
+  const inferredCategories = inferTherapeuticCategories(uses || "");
   const { error } = await supabase.from("medicines").update({
     mechanism_of_action: mechanism || null,
     uses: m.uses || uses || null,
@@ -95,12 +96,13 @@ async function verifyMedicine(m: any, force = false) {
     info_source_url: endpoint,
     info_status: "matched_official_label",
     info_checked_at: new Date().toISOString(),
-    therapeutic_categories: inferTherapeuticCategories(uses || ""),
+    therapeutic_categories: inferredCategories,
   }).eq("id", m.id);
   if (error) throw error;
   return { id: m.id, status: "matched_official_label", fields: {
     mechanism: Boolean(mechanism), uses: Boolean(uses), benefits: Boolean(uses),
     side_effects: Boolean(sideEffects), precautions: Boolean(precautions),
+    therapeutic_categories: inferredCategories,
   }};
 }
 
