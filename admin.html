@@ -400,6 +400,7 @@ input:focus,select:focus,textarea:focus{border-color:#c2c9d0!important;box-shado
 <button type="button" data-fu-tab="automatic">Automatic Follow-up</button>
 <button type="button" data-fu-tab="manual">Manual Follow-up</button>
 <button type="button" data-fu-tab="history">Follow-up History</button>
+<button type="button" data-fu-tab="interest">Customer Interest</button>
 <button type="button" data-fu-tab="settings">Follow-up Settings</button>
 </div>
 <p id="fuStatus" class="fu-status" role="status">Loading Follow-up…</p>
@@ -429,6 +430,10 @@ input:focus,select:focus,textarea:focus{border-color:#c2c9d0!important;box-shado
 
 <div data-fu-view="history" class="fu-view" hidden>
 <div class="fu-card"><h3>Follow-up History</h3><div id="fuHistoryRows">Loading history…</div></div>
+</div>
+
+<div data-fu-view="interest" class="fu-view" hidden>
+<div class="fu-card"><div class="fu-card-title"><h3>Customer Interest Tracker</h3><button type="button" class="secondary" id="fuInterestRefresh">Refresh Report</button></div><p class="muted">Shows medicine details opened from each customer's personalized brochure. Counts are unique browsing sessions, not purchases.</p><div id="fuInterestRows"><p class="muted">Open Customer Interest to load the report.</p></div></div>
 </div>
 
 <div data-fu-view="settings" class="fu-view" hidden>
