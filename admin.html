@@ -344,7 +344,7 @@ input:focus,select:focus,textarea:focus{border-color:#c2c9d0!important;box-shado
 <h3>CONTROL CENTRE</h3>
 <div class="nav-grid">
 <button type="button" data-section="dashboardHome" class="active">▦ Dashboard</button>
-<button type="button" data-section="catalogue">▣ Medicine Details</button><button type="button" data-section="photoEditStudio">▧ Photo Edit</button><button type="button" data-section="photoRemoveHub">▧ Photo Remove</button><button type="button" data-section="medicinePublishHub">✓ Publishing</button><button type="button" data-section="medicineDeleteHub">⌫ Medicine Delete</button><button type="button" data-section="medicineCompanies">🏢 Companies</button><button type="button" data-section="godamStockHub">▣ GODAM STOCK</button>
+<button type="button" data-section="catalogue">▣ Medicine Details</button><button type="button" data-section="photoEditStudio">▧ Photo Edit</button><button type="button" data-section="photoRemoveHub">▧ Photo Remove</button><button type="button" data-section="medicinePublishHub">✓ Publishing</button><button type="button" data-section="medicineDeleteHub">⌫ Medicine Delete</button><button type="button" data-section="medicineCompanies">🏢 Companies</button><button type="button" data-section="godamStockHub">▣ GODAM STOCK</button><button type="button" data-section="medicineSpecialStockHub">▤ MEDICINE SPECIAL STOCK</button>
 
 <button type="button" data-section="publicWebsiteRequests">✉ Website Requests</button>
 <button type="button" data-section="ordersPanel">▣ Orders</button>
@@ -471,6 +471,19 @@ input:focus,select:focus,textarea:focus{border-color:#c2c9d0!important;box-shado
 <button id="saveSettings">Save & Publish Website Info</button><button class="secondary" id="reloadSettings">Reload</button>
 <p id="settingsStatus" class="muted" role="status"></p>
 <h3>Deleted medicines</h3><p class="muted">Deleted medicines are kept inactive so old orders remain intact. Restore them here when needed.</p><div id="inactiveMedicines">Loading deleted medicines…</div><h3>Previous settings / Rollback</h3><div id="settingsHistory">Loading…</div>
+</section>
+<section class="panel" id="medicineSpecialStockHub" hidden>
+ <h2>MEDICINE SPECIAL STOCK</h2>
+ <p class="muted">Separate stock entries for each medicine. This stock is independent from GODAM STOCK. Multiple entries for the same medicine are added together in the total.</p>
+ <div class="row"><label>Medicine *<select id="specialStockMedicine"><option value="">Select medicine</option></select></label><label>Batch Number<input id="specialStockBatch" placeholder="Batch / lot number"></label></div>
+ <div class="row"><label>Boxes / Packs<input id="specialStockBoxes" type="number" min="0" step="1" value="0"></label><label>Units per Box<input id="specialStockUnitsPerBox" type="number" min="0" step="1" value="0"></label></div>
+ <div class="row"><label>Loose Units<input id="specialStockLoose" type="number" min="0" step="1" value="0"></label><label>Expiry Date<input id="specialStockExpiry" type="date"></label></div>
+ <label>Remarks<input id="specialStockRemarks" placeholder="Optional note"></label>
+ <input id="specialStockId" type="hidden">
+ <button type="button" id="saveSpecialStock">Save Special Stock Entry</button><button type="button" class="secondary" id="clearSpecialStock">Clear</button>
+ <p id="specialStockStatus" class="muted" role="status"></p>
+ <hr><h3>Medicine-wise Special Stock Totals</h3><div id="specialStockTotals">Loading…</div>
+ <h3>Individual Stock Entries</h3><div id="specialStockEntries">Loading…</div>
 </section>
 <section class="panel" id="godamStockHub" hidden><h2>GODAM STOCK</h2><p class="muted">Original PRAVEEN PHARMA GODAM workbook stock is loaded. Add a medicine, open its separate detail page, edit cotton-wise boxes, and use FIFO Less. Import a new master Excel later to replace the stock list; database snapshots are kept.</p><div class="panel" style="background:#f7fafc;border:1px solid #dce7ee"><h3>Import / Replace Stock Excel</h3><p class="muted">Upload the next .xlsx file. Current workbook is backed up before replacement. Import replaces only GODAM stock-list rows.</p><input id="godamStockFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button type="button" id="uploadGodamStock">Import & Replace Stock</button><p id="godamStockStatus" class="muted" role="status" aria-live="polite">Checking saved stock file…</p></div><section id="godamProfessionalDashboard" aria-label="GODAM Stock Dashboard">
  <div class="godam-dash-head"><div><span class="godam-eyebrow">PRAVEEN PHARMA · INVENTORY CONTROL</span><h3>Stock Overview</h3><p>Live summary of your saved GODAM inventory</p></div><span class="godam-live">● LIVE STOCK</span></div>
@@ -759,13 +772,63 @@ async function renderAdminAccess(){const box=$("adminAccessList");if(currentAdmi
 function showAdminSection(id){
  if(id==="notificationCenter")loadNotificationCenter();
  if(id==="reportsPanel")loadReports();
- if(id==="godamStockHub"){loadGodamStockFile();loadGodamStockRows();}
+ if(id==="godamStockHub"){loadGodamStockFile();loadGodamStockRows();}if(id==="medicineSpecialStockHub"){loadSpecialStock();}
  if(id==="publicWebsiteRequests")loadWebsiteRequests();
  if(id==="followupPanel"&&window.initFollowupModule)window.initFollowupModule();
- const ids=["dashboardHome","siteLinks","publicWebsiteRequests","ordersPanel","followupPanel","notificationCenter","masterSettings","reportsPanel","activityPanel","backupPanel","editor","catalogue","medicineCompanies","photoEditStudio","photoRemoveHub","medicinePublishHub","medicineDeleteHub","godamStockHub"];
+ const ids=["dashboardHome","siteLinks","publicWebsiteRequests","ordersPanel","followupPanel","notificationCenter","masterSettings","reportsPanel","activityPanel","backupPanel","editor","catalogue","medicineCompanies","photoEditStudio","photoRemoveHub","medicinePublishHub","medicineDeleteHub","godamStockHub","medicineSpecialStockHub"];
  ids.forEach(x=>{const el=$(x);if(el)el.hidden=x!==id;});
  document.querySelectorAll("[data-section]").forEach(b=>b.classList.toggle("active",b.dataset.section===id||(id==="approvedRetailers"&&b.dataset.section==="retailerRequests")));
 }
+
+let specialStockRows=[];
+function clearSpecialStockForm(){
+ ["specialStockId","specialStockBatch","specialStockRemarks","specialStockExpiry"].forEach(id=>$(id).value="");
+ $("specialStockMedicine").value="";$("specialStockBoxes").value="0";$("specialStockUnitsPerBox").value="0";$("specialStockLoose").value="0";
+}
+async function loadSpecialStock(){
+ const sel=$("specialStockMedicine");if(!sel)return;
+ const keep=sel.value;
+ sel.innerHTML='<option value="">Select medicine</option>'+(allMedicines||[]).filter(m=>m.is_active!==false).map(m=>'<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>').join("");
+ if(keep)sel.value=keep;
+ $("specialStockTotals").textContent="Loading…";$("specialStockEntries").textContent="Loading…";
+ const {data,error}=await db.from("medicine_special_stock").select("*,medicines(name,pack_size)").order("created_at",{ascending:false});
+ if(error){$("specialStockStatus").textContent="Could not load special stock: "+error.message;return;}
+ specialStockRows=data||[];renderSpecialStock();
+}
+function renderSpecialStock(){
+ const groups=new Map();
+ specialStockRows.forEach(r=>{const key=r.medicine_id;const g=groups.get(key)||{name:r.medicines?.name||"Medicine",pack:r.medicines?.pack_size||"",boxes:0,units:0,entries:0};const b=Number(r.quantity_boxes)||0,u=Number(r.units_per_box)||0,l=Number(r.loose_units)||0;g.boxes+=b;g.units+=b*u+l;g.entries++;groups.set(key,g);});
+ $("specialStockTotals").innerHTML=Array.from(groups.values()).map(g=>'<article class="medicine"><div><b>'+esc(g.name)+'</b><br><small>'+esc(g.pack||"Pack size not set")+'</small></div><div><b>'+g.boxes.toLocaleString("en-IN")+' boxes/packs</b><br><small>Total units: '+g.units.toLocaleString("en-IN")+' · Entries: '+g.entries+'</small></div></article>').join("")||'<p class="muted">No Medicine Special Stock entries yet.</p>';
+ $("specialStockEntries").innerHTML=specialStockRows.map(r=>'<article class="medicine"><div><b>'+esc(r.medicines?.name||"Medicine")+'</b><br><small>Batch: '+esc(r.batch_no||"—")+' · Expiry: '+esc(r.expiry_date||"—")+'</small><br><small>'+Number(r.quantity_boxes||0)+' boxes × '+Number(r.units_per_box||0)+' units + '+Number(r.loose_units||0)+' loose</small></div><div><button type="button" class="secondary" data-special-edit="'+esc(r.id)+'">Edit</button><button type="button" class="danger" data-special-delete="'+esc(r.id)+'">Delete</button></div></article>').join("")||'<p class="muted">No individual entries.</p>';
+ $("specialStockEntries").querySelectorAll("[data-special-edit]").forEach(b=>b.onclick=()=>editSpecialStock(b.dataset.specialEdit));
+ $("specialStockEntries").querySelectorAll("[data-special-delete]").forEach(b=>b.onclick=()=>deleteSpecialStock(b.dataset.specialDelete));
+}
+async function saveSpecialStock(){
+ const id=$("specialStockId").value,medicine_id=$("specialStockMedicine").value;
+ if(!medicine_id){$("specialStockStatus").textContent="Select a medicine first.";return;}
+ const payload={medicine_id,batch_no:$("specialStockBatch").value.trim()||null,quantity_boxes:Math.max(0,parseInt($("specialStockBoxes").value,10)||0),units_per_box:Math.max(0,parseInt($("specialStockUnitsPerBox").value,10)||0),loose_units:Math.max(0,parseInt($("specialStockLoose").value,10)||0),expiry_date:$("specialStockExpiry").value||null,remarks:$("specialStockRemarks").value.trim()||null,updated_at:new Date().toISOString()};
+ if(!payload.quantity_boxes&&!payload.loose_units){$("specialStockStatus").textContent="Enter boxes/packs or loose units greater than zero.";return;}
+ $("saveSpecialStock").disabled=true;
+ const result=id?await db.from("medicine_special_stock").update(payload).eq("id",id):await db.from("medicine_special_stock").insert({...payload,created_by:currentUser.id});
+ $("saveSpecialStock").disabled=false;
+ if(result.error){$("specialStockStatus").textContent="Save failed: "+result.error.message;return;}
+ $("specialStockStatus").textContent="Special stock entry saved. Total is recalculated by medicine.";
+ await logActivity(id?"Updated Medicine Special Stock":"Added Medicine Special Stock",payload);clearSpecialStockForm();await loadSpecialStock();
+}
+function editSpecialStock(id){
+ const r=specialStockRows.find(x=>x.id===id);if(!r)return;
+ $("specialStockId").value=r.id;$("specialStockMedicine").value=r.medicine_id;$("specialStockBatch").value=r.batch_no||"";
+ $("specialStockBoxes").value=r.quantity_boxes||0;$("specialStockUnitsPerBox").value=r.units_per_box||0;$("specialStockLoose").value=r.loose_units||0;
+ $("specialStockExpiry").value=r.expiry_date||"";$("specialStockRemarks").value=r.remarks||"";
+ $("specialStockStatus").textContent="Editing "+(r.medicines?.name||"medicine")+" stock entry.";window.scrollTo({top:0,behavior:"smooth"});
+}
+async function deleteSpecialStock(id){
+ const r=specialStockRows.find(x=>x.id===id);if(!r||!confirm("Delete this Medicine Special Stock entry?"))return;
+ const {error}=await db.from("medicine_special_stock").delete().eq("id",id);
+ if(error){$("specialStockStatus").textContent="Delete failed: "+error.message;return;}
+ $("specialStockStatus").textContent="Special stock entry deleted.";await loadSpecialStock();
+}
+
 async function loadWebsiteRequests(){const box=$("websiteRequestList"),summary=$("websiteRequestSummary");if(!box)return;box.textContent="Loading public website requests…";const {data,error,count}=await db.from("external_order_intake").select("id,retailer_name,retailer_phone,order_payload,intake_status,received_at,admin_notes",{count:"exact"}).eq("source_platform","website").order("received_at",{ascending:false}).limit(200);if(error){box.textContent="Could not load website requests: "+error.message;summary.textContent="";if($("dashPublicRequestCount"))$("dashPublicRequestCount").textContent="—";return;}const rows=data||[];const pending=rows.filter(x=>x.intake_status==="received"||x.intake_status==="reviewing").length;summary.textContent=rows.length+" total · "+pending+" pending";$("dashPublicRequestCount").textContent=String(pending);if(!rows.length){box.textContent="No public website requests received yet.";return;}box.innerHTML=rows.map(x=>{const request=String(x.order_payload?.request_text||"");const date=new Date(x.received_at).toLocaleString();const approved=x.intake_status==="accepted";const rejected=x.intake_status==="rejected";const message="Hello "+x.retailer_name+", your medicine request to PRAVEEN PHARMA has been approved. We will contact you for further details.";const smsBody=encodeURIComponent(message);const waUrl="https://wa.me/91"+encodeURIComponent(x.retailer_phone)+"?text="+encodeURIComponent(message);const smsUrl="sms:+91"+encodeURIComponent(x.retailer_phone)+"?body="+smsBody;return '<article class="medicine request-card" style="display:block;margin:12px 0;padding:16px;border:1px solid #dce6ec;border-radius:14px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>'+esc(x.retailer_name)+'</b><br><a href="tel:+91'+esc(x.retailer_phone)+'">'+esc(x.retailer_phone)+'</a></div><span class="badge">'+esc(x.intake_status.toUpperCase())+'</span></div><p><b>Request:</b><br>'+esc(request)+'</p><small class="muted">Received: '+esc(date)+'</small>'+(x.admin_notes?'<p><b>Admin notes:</b> '+esc(x.admin_notes)+'</p>':'')+(!approved&&!rejected?'<div class="row" style="margin-top:12px"><button type="button" data-public-approve="'+esc(x.id)+'">Approve</button><button type="button" class="danger" data-public-reject="'+esc(x.id)+'">Reject</button></div>':'')+(approved?'<p class="muted">Approved. Send both confirmations to the customer:</p><div class="row"><a class="button" style="display:block;text-align:center;padding:11px;background:#087b67;color:#fff;border-radius:9px;text-decoration:none" href="'+waUrl+'" target="_blank" rel="noopener">Open WhatsApp</a><a class="button" style="display:block;text-align:center;padding:11px;background:#145b83;color:#fff;border-radius:9px;text-decoration:none" href="'+smsUrl+'">Open SMS</a></div><small class="muted">Review and press Send in each app. Automatic delivery requires WhatsApp Business API and an SMS gateway.</small>':'')+'</article>';}).join("");box.querySelectorAll("[data-public-approve]").forEach(b=>b.onclick=()=>setWebsiteRequestStatus(b.dataset.publicApprove,"accepted"));box.querySelectorAll("[data-public-reject]").forEach(b=>b.onclick=()=>setWebsiteRequestStatus(b.dataset.publicReject,"rejected"));}
 async function setWebsiteRequestStatus(id,status){const verb=status==="accepted"?"approve":"reject";if(!confirm("Are you sure you want to "+verb+" this customer request?"))return;const {error}=await db.from("external_order_intake").update({intake_status:status,processed_at:new Date().toISOString(),processed_by:currentUser.id}).eq("id",id).eq("source_platform","website");if(error){alert("Could not update request: "+error.message);return;}await logActivity("Public website request "+status,{request_id:id});await loadWebsiteRequests();}
 function updateDashboardStats(){
@@ -1299,7 +1362,7 @@ $("adminPhotoViewer").addEventListener("click",e=>{if(e.target===$("adminPhotoVi
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("adminPhotoViewer").hidden)closeAdminPhoto();});
 document.querySelectorAll("[data-section]").forEach(b=>b.addEventListener("click",()=>showAdminSection(b.dataset.section)));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showAdminSection(b.dataset.go)));
-$("uploadGodamStock").addEventListener("click",uploadGodamStockFile);$("refreshGodamStock").addEventListener("click",()=>{loadGodamStockFile();loadGodamStockRows();});$("godamAddNew").addEventListener("click",()=>openGodamDetail(null));$("godamBackToList").addEventListener("click",()=>{$("godamStockEditView").hidden=true;$("godamStockListView").hidden=false;});$("godamSearch").addEventListener("input",renderGodamStockList);
+$("saveSpecialStock").addEventListener("click",saveSpecialStock);$("clearSpecialStock").addEventListener("click",clearSpecialStockForm);$("uploadGodamStock").addEventListener("click",uploadGodamStockFile);$("refreshGodamStock").addEventListener("click",()=>{loadGodamStockFile();loadGodamStockRows();});$("godamAddNew").addEventListener("click",()=>openGodamDetail(null));$("godamBackToList").addEventListener("click",()=>{$("godamStockEditView").hidden=true;$("godamStockListView").hidden=false;});$("godamSearch").addEventListener("input",renderGodamStockList);
 $("navLogout").addEventListener("click",async()=>{await db.auth.signOut();location.reload();});
 $("refreshWebsiteRequests").addEventListener("click",loadWebsiteRequests);$("saveLedgerEntry").addEventListener("click",saveLedgerEntry);$("saveSettings").addEventListener("click",saveSettings);$("refreshActivity").addEventListener("click",loadActivity);$("reloadSettings").addEventListener("click",loadSettings);$("refreshReports").addEventListener("click",loadReports);$("refreshNotificationCenter").addEventListener("click",loadNotificationCenter);$("exportBackup").addEventListener("click",exportBackup);$("runHealth").addEventListener("click",runHealth);$("refreshLoginHistory").addEventListener("click",loadLoginHistory);
 $("dashboardSearch").addEventListener("input",renderDashboardMedicineRows);$("searchPhoto").addEventListener("click",()=>{const q=$("name").value.trim();if(!q){$("saveStatus").textContent="Enter medicine name first.";return;}window.open("https://www.google.com/search?tbm=isch&q="+encodeURIComponent(q+" medicine box strip packaging"),"_blank","noopener");});
