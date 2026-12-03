@@ -50,6 +50,26 @@ footer{background:var(--navy);color:#e3eaf3;text-align:center;padding:22px 12px;
  const requestedParam=new URLSearchParams(location.search).get("categories");
  const requestedCategories=requestedParam===null?[]:requestedParam.split(",").map(x=>x.trim()).filter(x=>specialtyOptions.includes(x));
  const personalized=requestedParam!==null;
+ const trackingToken=(new URLSearchParams(location.search).get("shopref")||"").trim();
+ let trackingSessionId="";
+ const trackedEvents=new Set();
+ try{
+  const sessionKey="pp_brochure_interest_session";
+  trackingSessionId=sessionStorage.getItem(sessionKey)||"";
+  if(!/^[0-9a-f-]{36}$/i.test(trackingSessionId)){
+   trackingSessionId=crypto.randomUUID();
+   sessionStorage.setItem(sessionKey,trackingSessionId);
+  }
+ }catch(e){trackingSessionId="";}
+ function trackBrochureEvent(eventType,medicineId){
+  if(!/^[0-9a-f-]{36}$/i.test(trackingToken)||!trackingSessionId)return;
+  const dedupeKey=eventType+":"+(medicineId||"brochure");
+  if(trackedEvents.has(dedupeKey))return;
+  trackedEvents.add(dedupeKey);
+  db.from("brochure_interest_events").insert({
+   tracking_token:trackingToken,event_type:eventType,medicine_id:medicineId||null,session_id:trackingSessionId
+  }).then(({error})=>{if(error)console.warn("Brochure interest event was not recorded:",error.message);});
+ }
  function matchesSpecialty(m){
   if(!personalized)return true;
   const tags=Array.isArray(m.therapeutic_categories)?m.therapeutic_categories:[];
@@ -95,6 +115,7 @@ function searchKey(v){return String(v==null?"":v).toLocaleLowerCase().normalize(
   const {data,error}=await db.from("public_medicine_details").select("id,name,composition,pack_size,category,image_url,image_gallery,mechanism_of_action,uses,benefits,side_effects,precautions,info_source_url,info_status,info_checked_at,therapeutic_categories").order("name");
   if(error){$("status").textContent="Could not load published products. Please try again later.";console.error(error);return;}
   products=data||[];
+  trackBrochureEvent("brochure_view", null);
   if(personalized){
    const heading=document.querySelector(".intro h1");
    if(heading)heading.textContent="Your Medicine Brochure";
@@ -111,6 +132,7 @@ function searchKey(v){return String(v==null?"":v).toLocaleLowerCase().normalize(
  }
 
  function openMedicineInfo(m){
+  trackBrochureEvent("medicine_detail", m.id);
   const fields=[["Uses / Indications",m.uses],["Formula & Ingredients",m.composition],["Pack Size",m.pack_size],["Benefits",m.benefits],["Side Effects",m.side_effects],["Precautions",m.precautions]];
   const urls=[];const first=safeUrl(m.image_url);if(first)urls.push(first);
   if(Array.isArray(m.image_gallery))m.image_gallery.forEach(x=>{const u=safeUrl(typeof x==="string"?x:(x&&x.url));if(u&&!urls.includes(u))urls.push(u);});
