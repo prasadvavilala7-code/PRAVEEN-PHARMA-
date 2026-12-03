@@ -94,13 +94,29 @@
     if (!FU.contacts.length) { box.innerHTML = '<p class="muted">No customers yet. Add a customer or import them from existing orders.</p>'; return; }
     box.innerHTML = FU.contacts.map(c => {
       const permitted = c.whatsapp_opt_in && !c.do_not_contact;
-      return '<div class="fu-row"><div class="fu-person"><b>' + escape(c.customer_name) + '</b><small>' + escape(c.shop_name || "—") + ' · ' + escape(c.phone) + '</small><small>Consent: ' + (permitted ? "Yes" : "No") + (c.consent_at ? " · " + escape(dateLabel(c.consent_at)) : "") + '</small></div><div class="fu-actions"><span class="fu-pill ' + (permitted ? "ok" : "off") + '">' + (permitted ? "WhatsApp Opt-in" : (c.do_not_contact ? "Do not contact" : "No consent")) + '</span><button type="button" class="secondary" data-fu-consent="' + c.id + '" data-fu-next="' + (!permitted) + '">' + (permitted ? "Revoke" : "Enable consent") + '</button><button type="button" class="secondary" data-fu-message="' + c.id + '">Message</button></div></div>';
+      return '<div class="fu-row"><div class="fu-person"><b>' + escape(c.customer_name) + '</b><small>' + escape(c.shop_name || "—") + ' · ' + escape(c.phone) + '</small><small>Shop categories: ' + escape((c.shop_categories || []).join(", ") || "Not assigned") + '</small><small>Consent: ' + (permitted ? "Yes" : "No") + (c.consent_at ? " · " + escape(dateLabel(c.consent_at)) : "") + '</small></div><div class="fu-actions"><span class="fu-pill ' + (permitted ? "ok" : "off") + '">' + (permitted ? "WhatsApp Opt-in" : (c.do_not_contact ? "Do not contact" : "No consent")) + '</span><button type="button" class="secondary" data-fu-categories="' + c.id + '">Edit categories</button><button type="button" class="secondary" data-fu-consent="' + c.id + '" data-fu-next="' + (!permitted) + '">' + (permitted ? "Revoke" : "Enable consent") + '</button><button type="button" class="secondary" data-fu-message="' + c.id + '">Message</button></div></div>';
     }).join("");
+    box.querySelectorAll("[data-fu-categories]").forEach(button => button.addEventListener("click", () => editShopCategories(button.dataset.fuCategories)));
     box.querySelectorAll("[data-fu-consent]").forEach(button => button.addEventListener("click", () => changeConsent(button.dataset.fuConsent, button.dataset.fuNext === "true")));
     box.querySelectorAll("[data-fu-message]").forEach(button => button.addEventListener("click", () => {
       const contact = FU.contacts.find(x => x.id === button.dataset.fuMessage);
       if (contact) { setTab("manual"); byId("fuManualContact").value = contact.id; renderManual(); }
     }));
+  }
+
+  async function editShopCategories(id) {
+    const contact = FU.contacts.find(x => x.id === id);
+    if (!contact) return;
+    const current = (contact.shop_categories || []).join(", ");
+    const answer = window.prompt("Enter only the shop specialties this shop handles, separated by commas. Options: Skin, Ortho, Neuro, General Medicine, Pediatrics, Gynecology, Cardiology, Dental", current);
+    if (answer === null) return;
+    const allowed = new Set(["skin","ortho","neuro","general medicine","pediatrics","gynecology","cardiology","dental"]);
+    const categories = [...new Set(answer.split(",").map(x => x.trim()).filter(Boolean).filter(x => allowed.has(x.toLowerCase())).map(x => ({skin:"Skin",ortho:"Ortho",neuro:"Neuro","general medicine":"General Medicine",pediatrics:"Pediatrics",gynecology:"Gynecology",cardiology:"Cardiology",dental:"Dental"}[x.toLowerCase()])))];
+    if (answer.trim() && !categories.length) { say("No recognized shop categories were entered. Nothing was changed.", true); return; }
+    const { error } = await db.from("followup_contacts").update({ shop_categories: categories }).eq("id", id);
+    if (error) throw error;
+    await loadContacts();
+    say("Shop categories saved. This shop will receive only matching category updates.");
   }
 
   async function changeConsent(id, enable) {
@@ -136,11 +152,12 @@
     }
     const { error } = await db.from("followup_contacts").insert({
       customer_name: name, shop_name: shop || null, phone, phone_normalized: digits,
-      source: "manual", whatsapp_opt_in: opted, consent_source: consentSource,
+      source: "manual", shop_categories: Array.from(byId("fuNewCategories")?.selectedOptions || []).map(o => o.value), whatsapp_opt_in: opted, consent_source: consentSource,
       consent_at: opted ? new Date().toISOString() : null, do_not_contact: false
     });
     if (error) throw error;
     ["fuNewName","fuNewShop","fuNewPhone","fuConsentSource"].forEach(id => { if (byId(id)) byId(id).value = ""; });
+    if (byId("fuNewCategories")) Array.from(byId("fuNewCategories").options).forEach(o => o.selected = false);
     byId("fuNewConsent").checked = false;
     await loadContacts();
     say("Customer saved. WhatsApp follow-up is " + (opted ? "enabled with recorded consent." : "disabled until consent is recorded."));
