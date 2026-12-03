@@ -94,7 +94,7 @@
     if (!FU.contacts.length) { box.innerHTML = '<p class="muted">No customers yet. Add a customer or import them from existing orders.</p>'; return; }
     box.innerHTML = FU.contacts.map(c => {
       const permitted = c.whatsapp_opt_in && !c.do_not_contact;
-      return '<div class="fu-row"><div class="fu-person"><b>' + escape(c.customer_name) + '</b><small>' + escape(c.shop_name || "—") + ' · ' + escape(c.phone) + '</small><small>Shop categories: ' + escape((c.shop_categories || []).join(", ") || "Not assigned") + '</small><small>Consent: ' + (permitted ? "Yes" : "No") + (c.consent_at ? " · " + escape(dateLabel(c.consent_at)) : "") + '</small></div><div class="fu-actions"><span class="fu-pill ' + (permitted ? "ok" : "off") + '">' + (permitted ? "WhatsApp Opt-in" : (c.do_not_contact ? "Do not contact" : "No consent")) + '</span><button type="button" class="secondary" data-fu-categories="' + c.id + '">Edit categories</button><button type="button" class="secondary" data-fu-consent="' + c.id + '" data-fu-next="' + (!permitted) + '">' + (permitted ? "Revoke" : "Enable consent") + '</button><button type="button" class="secondary" data-fu-message="' + c.id + '">Message</button></div></div>';
+      return '<div class="fu-row"><div class="fu-person"><b>' + escape(c.customer_name) + '</b><small>' + escape(c.shop_name || "—") + ' · ' + escape(c.phone) + '</small><small>Shop categories: ' + escape((c.shop_categories || []).join(", ") || "Not assigned") + '</small><small>Consent: ' + (permitted ? "Yes" : "No") + (c.consent_at ? " · " + escape(dateLabel(c.consent_at)) : "") + '</small></div><div class="fu-actions"><span class="fu-pill ' + (permitted ? "ok" : "off") + '">' + (permitted ? "WhatsApp Opt-in" : (c.do_not_contact ? "Do not contact" : "No consent")) + '</span><button type="button" class="secondary" data-fu-categories="' + c.id + '">Edit categories</button><button type="button" class="secondary" data-fu-consent="' + c.id + '" data-fu-next="' + (!permitted) + '">' + (permitted ? "Revoke" : "Enable consent") + '</button><button type="button" class="secondary" data-fu-message="' + c.id + '">Message</button><button type="button" class="secondary" data-fu-brochure="' + c.id + '">Brochure / WhatsApp</button></div></div>';
     }).join("");
     box.querySelectorAll("[data-fu-categories]").forEach(button => button.addEventListener("click", () => editShopCategories(button.dataset.fuCategories)));
     box.querySelectorAll("[data-fu-consent]").forEach(button => button.addEventListener("click", () => changeConsent(button.dataset.fuConsent, button.dataset.fuNext === "true")));
@@ -102,6 +102,35 @@
       const contact = FU.contacts.find(x => x.id === button.dataset.fuMessage);
       if (contact) { setTab("manual"); byId("fuManualContact").value = contact.id; renderManual(); }
     }));
+    box.querySelectorAll("[data-fu-brochure]").forEach(button => button.addEventListener("click", () => openCustomerBrochure(button.dataset.fuBrochure)));
+  }
+
+  function openCustomerBrochure(id) {
+    const contact = FU.contacts.find(x => x.id === id);
+    if (!contact) return;
+    const allowed = ["Skin","Ortho","Neuro","General Medicine","Pediatrics","Gynecology","Cardiology","Dental"];
+    const categories = (contact.shop_categories || []).filter(x => allowed.includes(x));
+    if (!categories.length) {
+      say("Assign and save this shop's confirmed specialties first. No brochure was opened.", true);
+      return;
+    }
+    const brochureUrl = "https://prasadvavilala7-code.github.io/PRAVEEN-PHARMA-/brochure/?categories=" + encodeURIComponent(categories.join(","));
+    const permitted = contact.whatsapp_opt_in && !contact.do_not_contact;
+    if (!permitted) {
+      window.open(brochureUrl, "_blank", "noopener");
+      say("Personalized brochure preview opened for " + contact.customer_name + ". WhatsApp is blocked until this customer gives consent.");
+      return;
+    }
+    const phone = normalizedPhone(contact.phone);
+    if (phone.length < 10) { say("Customer phone number is invalid.", true); return; }
+    const message = "Hello " + (contact.customer_name || "") + ", PRAVEEN PHARMA has prepared your medicine brochure based on your shop specialties (" + categories.join(", ") + "). View the products here: " + brochureUrl;
+    const opened = window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(message), "_blank", "");
+    if (!opened) { say("WhatsApp tab was blocked. Allow pop-ups and try again.", true); return; }
+    db.from("followup_logs").insert({
+      contact_id: contact.id, channel: "manual_brochure", recipient_phone: contact.phone,
+      message_text: message, status: "opened", created_by: currentUser?.id || null
+    }).then(({error}) => { if (error) say("WhatsApp opened, but the activity log could not be saved: " + error.message, true); });
+    say("Personalized brochure message opened for " + contact.customer_name + ". Review it and tap Send in WhatsApp.");
   }
 
   async function editShopCategories(id) {
