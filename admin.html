@@ -547,6 +547,7 @@ input:focus,select:focus,textarea:focus{border-color:#c2c9d0!important;box-shado
 <div id="photoPreview" class="muted">No original photo selected.</div>
 <button type="button" class="danger" id="removeMedicinePhotos" hidden>Remove saved medicine photos</button><p id="removePhotoStatus" class="muted" role="status"></p>
 
+<button type="button" class="secondary" id="verifyAllFormulas">Verify formulas & refresh automatic brochure matching</button><p id="formulaBatchStatus" class="muted" role="status"></p>
 <button type="button" id="saveMedicine">Save Medicine</button>
 <button type="button" class="secondary" id="clearForm">Clear</button>
 <p id="saveStatus" class="muted" role="status"></p>
@@ -555,7 +556,7 @@ input:focus,select:focus,textarea:focus{border-color:#c2c9d0!important;box-shado
 <section class="panel" id="medicinePublishHub" hidden><h2>Medicine Approval &amp; Publishing</h2><p class="muted">Review medicine details here. Only medicines you approve will appear on the Customer Brochure. Company names are visible only inside Admin.</p><div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));margin:14px 0"><div class="stat"><strong id="publishTotalCount">—</strong><span>Total active medicines</span></div><div class="stat"><strong id="publishPendingCount">—</strong><span>Pending approval</span></div><div class="stat"><strong id="publishApprovedCount">—</strong><span>Approved &amp; published</span></div></div><div class="row"><input id="publishSearch" placeholder="Search medicine, formula or company name"><select id="publishStatusFilter" aria-label="Filter medicine approval status"><option value="all">ALL MEDICINES</option><option value="pending">PENDING APPROVAL</option><option value="published">APPROVED &amp; PUBLISHED</option></select></div><div id="medicinePublishList">Loading medicines…</div></section>
 <section class="panel" id="medicineDeleteHub" hidden><h2>Medicine Delete / Restore</h2><p class="muted">Delete moves a medicine to inactive status; it does not permanently erase its record or old order references.</p><input id="deleteSearch" placeholder="Search medicine"><div id="medicineDeleteList">Loading medicines…</div></section>
 <section class="panel" id="catalogue" hidden>
-<h2>Medicine Details</h2><p class="muted">Formula information verification checks official FDA drug labels. It will not invent missing clinical details.</p><button type="button" class="secondary" id="verifyAllFormulas">Verify formulas & refresh automatic brochure matching</button><p id="formulaBatchStatus" class="muted" role="status"></p><input id="filter" placeholder="Search medicine, formula or company name">
+<h2>Medicine Details</h2><p class="muted">Formula information verification checks official FDA drug labels. It will not invent missing clinical details.</p><p class="muted">Run this after adding or updating medicine formulas. It checks all saved medicines against available official labels and refreshes automatic brochure matching.</p><input id="filter" placeholder="Search medicine, formula or company name">
 <div id="medicineList">Loading…</div>
 </section>
 </div>
