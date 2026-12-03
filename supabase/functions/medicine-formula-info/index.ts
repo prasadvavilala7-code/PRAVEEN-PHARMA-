@@ -25,7 +25,25 @@ function splitIngredients(formula: string): string[] {
 }
 const norm = (v: unknown) => String(v ?? "").toLowerCase()
   .replace(/hydrochloride/g, "hcl").replace(/[^a-z0-9]+/g, " ").trim();
+
 const first = (v: unknown) => Array.isArray(v) ? String(v[0] ?? "") : String(v ?? "");
+
+// Conservative specialty inference from an exact official-label indication only.
+// No product-name guesses and no inference from unverified user-entered text.
+function inferTherapeuticCategories(officialIndication: string): string[] {
+  const text = norm(officialIndication);
+  const rules: Array<[string, RegExp]> = [
+    ["Skin", /acne|dermatitis|eczema|psoriasis|tinea|ringworm|fungal infection of (the )?skin|skin infection|urticaria|skin allergy/],
+    ["Ortho", /osteoarthritis|rheumatoid arthritis|joint pain|musculoskeletal pain|back pain|muscle spasm|muscle pain|sprain|strain/],
+    ["Neuro", /vertigo|migraine|epilepsy|seizure|neuropathic pain|stroke|parkinson|multiple sclerosis/],
+    ["General Medicine", /bacterial infection|respiratory tract infection|urinary tract infection|allergic rhinitis|fever|pain and inflammation|gastroesophageal reflux|acid reflux/],
+    ["Pediatrics", /pediatric patients|paediatric patients|children aged|children\s+(?:with|who have)/],
+    ["Gynecology", /dysmenorrhea|menorrhagia|endometriosis|vaginal candidiasis|bacterial vaginosis/],
+    ["Cardiology", /hypertension|angina|heart failure|cardiac arrhythmia|atrial fibrillation|hyperlipidemia/],
+    ["Dental", /dental abscess|periodontal infection|gingivitis|oral infection|toothache/],
+  ];
+  return rules.filter(([, pattern]) => pattern.test(text)).map(([category]) => category);
+}
 
 async function verifyMedicine(m: any, force = false) {
   if (!m.composition?.trim()) return { id: m.id, status: "not_verified", reason: "Formula missing" };
@@ -77,6 +95,7 @@ async function verifyMedicine(m: any, force = false) {
     info_source_url: endpoint,
     info_status: "matched_official_label",
     info_checked_at: new Date().toISOString(),
+    therapeutic_categories: inferTherapeuticCategories(uses || ""),
   }).eq("id", m.id);
   if (error) throw error;
   return { id: m.id, status: "matched_official_label", fields: {
@@ -97,13 +116,13 @@ Deno.serve(async (req) => {
     const body = await req.json();
     if (body.action === "one") {
       const { data: medicine, error } = await supabase.from("medicines")
-        .select("id,composition,info_status,uses,benefits,side_effects,precautions").eq("id", body.medicine_id).single();
+        .select("id,composition,info_status,uses,benefits,side_effects,precautions,therapeutic_categories").eq("id", body.medicine_id).single();
       if (error) throw error;
       return json(await verifyMedicine(medicine, true));
     }
     if (body.action === "backfill") {
       const { data: medicines, error } = await supabase.from("medicines")
-        .select("id,composition,info_status,uses,benefits,side_effects,precautions")
+        .select("id,composition,info_status,uses,benefits,side_effects,precautions,therapeutic_categories")
         .order("name").limit(100);
       if (error) throw error;
       const results = [];
