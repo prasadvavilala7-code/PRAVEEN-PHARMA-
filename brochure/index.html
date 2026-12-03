@@ -72,6 +72,8 @@ footer{background:var(--navy);color:#e3eaf3;text-align:center;padding:22px 12px;
  }
  function matchesSpecialty(m){
   if(!personalized)return true;
+  // Only medicines matched to an official active-ingredient label may drive customer targeting.
+  if(m.info_status!=="matched_official_label")return false;
   const tags=Array.isArray(m.therapeutic_categories)?m.therapeutic_categories:[];
   return tags.some(tag=>requestedCategories.includes(String(tag)));
  }
