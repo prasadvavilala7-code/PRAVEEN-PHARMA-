@@ -46,6 +46,15 @@ footer{background:var(--navy);color:#e3eaf3;text-align:center;padding:22px 12px;
  const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const safeUrl=v=>{try{const u=new URL(String(v||""),location.href);return u.protocol==="https:"||u.protocol==="http:"?u.href:"";}catch(e){return "";}};
  let products=[];
+ const specialtyOptions=["Skin","Ortho","Neuro","General Medicine","Pediatrics","Gynecology","Cardiology","Dental"];
+ const requestedParam=new URLSearchParams(location.search).get("categories");
+ const requestedCategories=requestedParam===null?[]:requestedParam.split(",").map(x=>x.trim()).filter(x=>specialtyOptions.includes(x));
+ const personalized=requestedParam!==null;
+ function matchesSpecialty(m){
+  if(!personalized)return true;
+  const tags=Array.isArray(m.therapeutic_categories)?m.therapeutic_categories:[];
+  return tags.some(tag=>requestedCategories.includes(String(tag)));
+ }
  function imageMarkup(m){
   const urls=[];const first=safeUrl(m.image_url);if(first)urls.push(first);
   if(Array.isArray(m.image_gallery))m.image_gallery.forEach(x=>{const u=safeUrl(typeof x==="string"?x:(x&&x.url));if(u&&!urls.includes(u))urls.push(u);});
@@ -65,11 +74,12 @@ function searchKey(v){return String(v==null?"":v).toLocaleLowerCase().normalize(
   const q=searchKey($("search").value),cat=categoryKey($("category").value);
   const rows=products.filter(m=>{
    const matchesCategory=!cat||categoryKey(m.category||"Uncategorised")===cat;
+   const matchesShop=matchesSpecialty(m);
    const searchable=[m.name,m.composition,m.pack_size,m.category].map(searchKey);
    const matchesSearch=!q||searchable.some(value=>value.includes(q));
-   return matchesCategory&&matchesSearch;
+   return matchesShop&&matchesCategory&&matchesSearch;
   });
-  $("status").textContent=rows.length+" published product"+(rows.length===1?"":"s");
+  $("status").textContent=rows.length+(personalized?" products for "+requestedCategories.join(" + "):" published products");
   $("grid").innerHTML=rows.map(m=>{
    const category=m.category||"General";
    const uses=m.uses||"Information not provided by Admin.";
@@ -79,17 +89,24 @@ function searchKey(v){return String(v==null?"":v).toLocaleLowerCase().normalize(
    const source=safeUrl(m.info_source_url);
    const verification=m.info_status==="matched_official_label"?"Official ingredient-label match recorded by Admin.":"Information not marked as officially verified.";
    return '<article class="card" data-medicine-id="'+esc(m.id)+'"><div class="stripe"></div><div class="body"><div class="topline"><span class="type">'+esc(category)+'</span><span class="category">'+esc(category)+'</span></div><h2>'+esc(m.name)+'</h2><div class="meta"><span>Pack: '+esc(m.pack_size||"Not provided")+'</span></div>'+imageMarkup(m)+'<div class="detail"><b>Indications / Uses</b><p>'+esc(uses)+'</p></div><div class="detail composition"><div class="formula-rich">' + formulaHtml(formula) +'</div></div>'+detailHtml+'<small class="verify">'+esc(verification)+(source?' <a href="'+esc(source)+'" target="_blank" rel="noopener">Source</a>':'')+'</small></div></article>';
-  }).join("")||'<div class="empty">No published products found. Publish medicines from Admin → Medicine Catalogue.</div>';
+  }).join("")||(personalized?'<div class="empty">No medicines have been assigned to these shop specialties yet. PRAVEEN PHARMA will update this brochure after the relevant products are tagged in Admin.</div>':'<div class="empty">No published products found. Publish medicines from Admin → Medicine Catalogue.</div>');
  }
  async function loadProducts(){
-  const {data,error}=await db.from("public_medicine_details").select("id,name,composition,pack_size,category,image_url,image_gallery,mechanism_of_action,uses,benefits,side_effects,precautions,info_source_url,info_status,info_checked_at").order("name");
+  const {data,error}=await db.from("public_medicine_details").select("id,name,composition,pack_size,category,image_url,image_gallery,mechanism_of_action,uses,benefits,side_effects,precautions,info_source_url,info_status,info_checked_at,therapeutic_categories").order("name");
   if(error){$("status").textContent="Could not load published products. Please try again later.";console.error(error);return;}
   products=data||[];
+  if(personalized){
+   const heading=document.querySelector(".intro h1");
+   if(heading)heading.textContent="Your Medicine Brochure";
+   const note=document.querySelector(".intro p");
+   if(note)note.textContent=requestedCategories.length?"Selected for your shop: "+requestedCategories.join(", "):"This personalized brochure link has no valid shop specialties. Please contact PRAVEEN PHARMA.";
+  }
+  const catalogueProducts=products.filter(matchesSpecialty);
   const categoryMap=new Map();
-  products.forEach(m=>{const label=String(m.category||"Uncategorised").trim()||"Uncategorised";const key=categoryKey(label);const display={tablets:"TABLETS",capsules:"CAPSULES",syrupssuspensions:"SYRUPS & SUSPENSIONS",ointmentscreams:"OINTMENTS & CREAMS",powderssachets:"POWDERS & SACHETS"}[key]||label.toUpperCase();if(key&&!categoryMap.has(key))categoryMap.set(key,display);});
+  catalogueProducts.forEach(m=>{const label=String(m.category||"Uncategorised").trim()||"Uncategorised";const key=categoryKey(label);const display={tablets:"TABLETS",capsules:"CAPSULES",syrupssuspensions:"SYRUPS & SUSPENSIONS",ointmentscreams:"OINTMENTS & CREAMS",powderssachets:"POWDERS & SACHETS"}[key]||label.toUpperCase();if(key&&!categoryMap.has(key))categoryMap.set(key,display);});
   const categories=Array.from(categoryMap.entries()).sort((a,b)=>a[1].localeCompare(b[1]));
-  const categoryCounts=new Map();products.forEach(m=>{const key=categoryKey(m.category||"Uncategorised");categoryCounts.set(key,(categoryCounts.get(key)||0)+1);});
-  $("category").innerHTML='<option value="">All categories (' + products.length + ')</option>'+categories.map(([key,label])=>'<option value="'+esc(key)+'">'+esc(label)+' (' + categoryCounts.get(key) + ')</option>').join("");
+  const categoryCounts=new Map();catalogueProducts.forEach(m=>{const key=categoryKey(m.category||"Uncategorised");categoryCounts.set(key,(categoryCounts.get(key)||0)+1);});
+  $("category").innerHTML='<option value="">All categories (' + catalogueProducts.length + ')</option>'+categories.map(([key,label])=>'<option value="'+esc(key)+'">'+esc(label)+' (' + categoryCounts.get(key) + ')</option>').join("");
   render();
  }
 
