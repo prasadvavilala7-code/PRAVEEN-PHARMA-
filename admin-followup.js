@@ -115,7 +115,8 @@
       say("Assign and save this shop's confirmed specialties first. No brochure was opened.", true);
       return;
     }
-    const brochureUrl = "https://prasadvavilala7-code.github.io/PRAVEEN-PHARMA-/brochure/?categories=" + encodeURIComponent(categories.join(","));
+    const brochureUrl = customerBrochureUrl(contact);
+    if (!brochureUrl) { say("This customer does not have a brochure tracking link yet. Save the shop specialties and try again.", true); return; }
     const permitted = contact.whatsapp_opt_in && !contact.do_not_contact;
     if (!permitted) {
       window.open(brochureUrl, "_blank", "noopener");
@@ -406,7 +407,8 @@
     const allowed = ["Skin","Ortho","Neuro","General Medicine","Pediatrics","Gynecology","Cardiology","Dental"];
     const categories = (contact?.shop_categories || []).filter(x => allowed.includes(x));
     if (!categories.length) return "";
-    return "https://prasadvavilala7-code.github.io/PRAVEEN-PHARMA-/brochure/?categories=" + encodeURIComponent(categories.join(","));
+    if (!contact?.brochure_tracking_token) return "";
+    return "https://prasadvavilala7-code.github.io/PRAVEEN-PHARMA-/brochure/?categories=" + encodeURIComponent(categories.join(",")) + "&shopref=" + encodeURIComponent(contact.brochure_tracking_token);
   }
 
   function addCustomerBrochureToMessage(contact, message) {
@@ -533,6 +535,7 @@
       byId("fuCreateSchedule").addEventListener("click", () => createSchedule().catch(e => say(e.message || String(e), true)));
       byId("fuSaveSettings").addEventListener("click", () => saveSettings().catch(e => say(e.message || String(e), true)));
       byId("fuManualContact").addEventListener("change", renderManual);
+      byId("fuInterestRefresh")?.addEventListener("click", () => loadInterestReport().catch(e => say(e.message || String(e), true)));
       setupBulkFollowup();
       byId("fuManualSend").addEventListener("click", () => sendManual().catch(e => say(e.message || String(e), true)));
       document.querySelectorAll("[data-fu-tab]").forEach(b => b.addEventListener("click", () => setTab(b.dataset.fuTab)));
