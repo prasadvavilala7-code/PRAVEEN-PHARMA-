@@ -138,16 +138,35 @@
   async function editShopCategories(id) {
     const contact = FU.contacts.find(x => x.id === id);
     if (!contact) return;
-    const current = (contact.shop_categories || []).join(", ");
-    const answer = window.prompt("Enter only the shop specialties this shop handles, separated by commas. Options: Skin, Ortho, Neuro, General Medicine, Pediatrics, Gynecology, Cardiology, Dental", current);
-    if (answer === null) return;
-    const allowed = new Set(["skin","ortho","neuro","general medicine","pediatrics","gynecology","cardiology","dental"]);
-    const categories = [...new Set(answer.split(",").map(x => x.trim()).filter(Boolean).filter(x => allowed.has(x.toLowerCase())).map(x => ({skin:"Skin",ortho:"Ortho",neuro:"Neuro","general medicine":"General Medicine",pediatrics:"Pediatrics",gynecology:"Gynecology",cardiology:"Cardiology",dental:"Dental"}[x.toLowerCase()])))];
-    if (answer.trim() && !categories.length) { say("No recognized shop categories were entered. Nothing was changed.", true); return; }
-    const { error } = await db.from("followup_contacts").update({ shop_categories: categories }).eq("id", id);
-    if (error) throw error;
-    await loadContacts();
-    say("Shop categories saved. This shop will receive only matching category updates.");
+    const options = ["Skin","Ortho","Neuro","General Medicine","Pediatrics","Gynecology","Cardiology","Dental"];
+    const selected = new Set(contact.shop_categories || []);
+    const dialog = document.createElement("dialog");
+    dialog.setAttribute("aria-labelledby", "fuCategoryDialogTitle");
+    dialog.style.cssText = "width:min(520px,calc(100% - 28px));max-width:520px;border:0;border-radius:16px;padding:22px;box-shadow:0 18px 60px #0b213755;color:#172b43";
+    dialog.innerHTML = '<h3 id="fuCategoryDialogTitle" style="margin:0 0 6px">Shop specialties</h3><p style="margin:0 0 16px;color:#65758a;font-size:13px">Select only the categories this shop actually handles. Its brochure will show matching tagged medicines only.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px" id="fuCategoryChoices">' +
+      options.map(value => '<label style="display:flex;align-items:center;gap:9px;padding:11px;border:1px solid #dce5ee;border-radius:9px;background:#f8fafc"><input type="checkbox" value="' + escape(value) + '" ' + (selected.has(value) ? "checked" : "") + ' style="width:18px;height:18px"> <span>' + escape(value) + '</span></label>').join("") +
+      '</div><p style="font-size:12px;color:#65758a;margin:12px 0">No category selected = personalized brochure and follow-up are paused for this shop.</p><div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap"><button type="button" class="secondary" data-fu-category-cancel>Cancel</button><button type="button" data-fu-category-save>Save specialties</button></div>';
+    document.body.appendChild(dialog);
+    dialog.querySelector("[data-fu-category-cancel]").addEventListener("click", () => dialog.close());
+    dialog.querySelector("[data-fu-category-save]").addEventListener("click", async () => {
+      const saveButton = dialog.querySelector("[data-fu-category-save]");
+      const categories = Array.from(dialog.querySelectorAll('#fuCategoryChoices input:checked')).map(input => input.value);
+      saveButton.disabled = true;
+      saveButton.textContent = "Saving…";
+      try {
+        const { error } = await db.from("followup_contacts").update({ shop_categories: categories }).eq("id", id);
+        if (error) throw error;
+        dialog.close();
+        await loadContacts();
+        say("Shop specialties saved. This shop's brochure and follow-ups will use only matching medicines.");
+      } catch (error) {
+        say("Could not save shop specialties: " + (error.message || String(error)), true);
+        saveButton.disabled = false;
+        saveButton.textContent = "Save specialties";
+      }
+    });
+    dialog.addEventListener("close", () => dialog.remove(), { once: true });
+    dialog.showModal();
   }
 
   async function changeConsent(id, enable) {
