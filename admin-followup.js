@@ -473,7 +473,7 @@
   async function loadInterestReport() {
     const box = byId("fuInterestRows");
     if (!box) return;
-    box.innerHTML = '<p class="muted">Loading customer interest…</p>';
+    box.innerHTML = '<p class="muted">Loading customer interest and medicine demand…</p>';
     const { data: events, error } = await db.from("brochure_interest_events")
       .select("tracking_token,event_type,medicine_id,session_id,created_at")
       .eq("event_type", "medicine_detail")
@@ -496,16 +496,22 @@
     const names = Object.fromEntries(medicines.map(m => [m.id, m.name]));
     const contacts = Object.fromEntries(FU.contacts.map(c => [c.brochure_tracking_token, c]));
     const perShop = new Map();
+    const demand = new Map();
     rows.forEach(event => {
       const token = event.tracking_token;
       const contact = contacts[token];
-      if (!contact) return;
+      if (!contact || !event.medicine_id) return;
       const shop = perShop.get(token) || { contact, medicines: new Map(), sessions: new Set() };
       const productSessions = shop.medicines.get(event.medicine_id) || new Set();
       productSessions.add(event.session_id);
       shop.medicines.set(event.medicine_id, productSessions);
       shop.sessions.add(event.session_id);
       perShop.set(token, shop);
+
+      const item = demand.get(event.medicine_id) || { shops: new Set(), sessions: new Set() };
+      item.shops.add(token);
+      item.sessions.add(token + ":" + event.session_id);
+      demand.set(event.medicine_id, item);
     });
     const ranked = [...perShop.values()].map(shop => ({
       contact: shop.contact,
@@ -515,17 +521,27 @@
         count: sessions.size
       })).sort((x,y) => y.count - x.count)
     })).sort((x,y) => (y.products[0]?.count || 0) - (x.products[0]?.count || 0));
-    if (!ranked.length) {
-      box.innerHTML = '<p class="muted">No personalized medicine-detail views recorded yet. Customers must open their own brochure link first.</p>';
-      return;
-    }
-    box.innerHTML = ranked.map(shop => {
+
+    const demandRows = [...demand.entries()].map(([id, stats]) => {
+      const sessions = stats.sessions.size;
+      const shops = stats.shops.size;
+      const level = (sessions >= 5 || (shops >= 2 && sessions >= 3)) ? "High Interest"
+        : (shops >= 2 || sessions >= 2) ? "Medium Interest" : "Low Interest";
+      return { name: names[id] || "Medicine", sessions, shops, level };
+    }).sort((a,b) => b.shops - a.shops || b.sessions - a.sessions);
+    const demandHtml = demandRows.length ? demandRows.map(item =>
+      '<div class="fu-info-row"><span><b>' + escape(item.name) + '</b><small>' + item.shops + ' shops · ' + item.sessions + ' unique shop sessions</small></span><b class="fu-pill ' + (item.level === "High Interest" ? "ok" : "wait") + '">' + item.level + '</b></div>'
+    ).join("") : '<p class="muted">No medicine interest data yet. Once customers open medicine details from their personalized brochures, demand signals will appear here.</p>';
+
+    const shopHtml = ranked.length ? ranked.map(shop => {
       const high = shop.products.filter(p => p.count >= 3);
       const productHtml = shop.products.slice(0,5).map(p =>
         '<div class="fu-info-row"><span>' + escape(p.name) + '</span><b>' + p.count + ' unique sessions' + (p.count >= 3 ? ' · High Interest' : '') + '</b></div>'
       ).join("");
       return '<div class="fu-card" style="margin:10px 0"><div class="fu-card-title"><div><h3>' + escape(shop.contact.shop_name || shop.contact.customer_name || "Customer") + '</h3><p class="muted">' + escape(shop.contact.customer_name || "") + ' · ' + escape((shop.contact.shop_categories || []).join(", ") || "No specialties") + '</p></div><span class="fu-pill ' + (high.length ? 'ok' : 'wait') + '">' + (high.length ? 'High Interest' : 'Browsing') + '</span></div><p class="muted">' + shop.totalSessions + ' unique brochure sessions · ' + shop.products.length + ' medicines viewed</p>' + productHtml + '</div>';
-    }).join("");
+    }).join("") : '<p class="muted">No personalized medicine-detail views recorded yet. Customers must open their own brochure link first.</p>';
+
+    box.innerHTML = '<div class="fu-card" style="margin:10px 0"><h3>Medicine Demand Predictor</h3><p class="muted">Ranks medicines by unique customer-shop sessions and number of shops showing interest. These are browsing signals, not confirmed orders or sales forecasts.</p>' + demandHtml + '</div><h3>Shop-wise Interest</h3>' + shopHtml;
   }
 
   function updateStats() {
