@@ -285,7 +285,29 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
    if(!results.length){target.innerHTML='<div class="empty">No public listings found for this search. Try the generic medicine name or formula without strengths.</div>';return;}
    const safeResults=results.filter(r=>{try{const u=new URL(r.url);return (u.protocol==="https:"||u.protocol==="http:")&&!/(porn|porno|xxx|adult|sex|hentai|escort|webcam|casino|betting)/i.test(u.hostname)&&!/(porn|porno|xxx|adult video|sex chat|hentai|escort|webcam|casino|betting|dating|live cam)/i.test([r.title,r.snippet,r.domain].join(" "));}catch{return false;}});
    if(!safeResults.length){target.innerHTML='<div class="empty">No safe, relevant Indian pharma-company listings passed verification checks. Try another medicine name or formula.</div>';status.textContent="No safe relevant company listings found.";return;}
-   target.innerHTML=safeResults.map(r=>{const u=new URL(r.url);return '<article class="item-card"><div class="item-body"><div class="item-name">'+esc(r.title||"PCD pharma listing")+'</div><div class="item-meta">'+esc(r.domain||u.hostname)+' · <span style="color:var(--amber);font-weight:800">UNVERIFIED LISTING</span></div><p style="font-size:12px;line-height:1.55;color:var(--muted)">'+esc(r.snippet||"No product description was provided in the search result.")+'</p><div class="mini-actions"><a class="category-chip" href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer nofollow">Open source website ↗</a></div></div></article>';}).join("");
+   target.innerHTML=safeResults.map(r=>{
+    const u=new URL(r.url),sourceText=[r.title,r.snippet,r.domain].filter(Boolean).join(" ");
+    const formNames=["Dispersible Tablet","Chewable Tablet","Eye Drops","Ear Drops","Nasal Drops","Dry Syrup","Capsule","Tablet","Injection","Syrup","Suspension","Ointment","Cream","Gel","Lotion","Powder","Sachet","Spray","Inhaler","Softgel","Suppository","Pessary","Transdermal Patch","Granules","Mouthwash"];
+    const sourceForm=formNames.find(f=>new RegExp("\\b"+f.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\target.innerHTML=safeResults.map(r=>{const u=new URL(r.url);return '<article class="item-card"><div class="item-body"><div class="item-name">'+esc(r.title||"PCD pharma listing")+'</div><div class="item-meta">'+esc(r.domain||u.hostname)+' · <span style="color:var(--amber);font-weight:800">UNVERIFIED LISTING</span></div><p style="font-size:12px;line-height:1.55;color:var(--muted)">'+esc(r.snippet||"No product description was provided in the search result.")+'</p><div class="mini-actions"><a class="category-chip" href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer nofollow">Open source website ↗</a></div></div></article>';}).join("");")+"\\b","i").test(sourceText));
+    const shownForm=dosageForm||sourceForm||"Not confirmed in listing";
+    const queryWords=finderText(query).split(" ").filter(t=>t.length>2);
+    const sourceWords=finderText(sourceText);
+    const matchedWords=queryWords.filter(t=>sourceWords.includes(t)).length;
+    const matchLabel=matchedWords>=Math.max(1,queryWords.length-1)?"Strong text match · verify composition":"Possible match · verify composition";
+    return '<article class="item-card"><div class="item-body">'+
+      '<div class="item-meta" style="font-weight:800;color:var(--navy)">COMPANY / WEBSITE</div>'+
+      '<div class="item-name">'+esc((r.domain||u.hostname).replace(/^www\\./,""))+'</div>'+
+      '<div style="margin-top:12px;font-size:11px;font-weight:800;color:var(--muted)">PRODUCT / BRAND AS LISTED</div>'+
+      '<div style="font-weight:800;color:var(--navy);margin-top:3px">'+esc(r.title||"Product listing title unavailable")+'</div>'+
+      '<div style="margin-top:10px;padding:10px;background:#f5f8fa;border-radius:10px;font-size:12px;line-height:1.55">'+
+      '<div><strong>Search:</strong> '+esc(query)+'</div>'+
+      '<div><strong>Dosage form:</strong> '+esc(shownForm)+'</div>'+
+      '<div><strong>Match:</strong> '+esc(matchLabel)+'</div></div>'+
+      '<p style="font-size:12px;line-height:1.55;color:var(--muted);margin:10px 0">'+esc(r.snippet||"No product description was provided in the search result.")+'</p>'+
+      '<div class="item-meta" style="color:var(--amber);font-weight:800">PUBLIC LISTING · NOT YET VERIFIED</div>'+
+      '<div class="mini-actions" style="margin-top:10px"><a class="category-chip" href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer nofollow">Open source website ↗</a></div>'+
+      '</div></article>';
+   }).join("");
   }catch(err){
    status.textContent="Online search could not be completed: "+(err.message||"Please try again.");
    target.innerHTML='<div class="empty">The online PCD search service is temporarily unavailable. Your saved-company results above are still available.</div>';
