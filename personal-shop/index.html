@@ -288,7 +288,7 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
    target.innerHTML=safeResults.map(r=>{
     const u=new URL(r.url),sourceText=[r.title,r.snippet,r.domain].filter(Boolean).join(" ");
     const formNames=["Dispersible Tablet","Chewable Tablet","Eye Drops","Ear Drops","Nasal Drops","Dry Syrup","Capsule","Tablet","Injection","Syrup","Suspension","Ointment","Cream","Gel","Lotion","Powder","Sachet","Spray","Inhaler","Softgel","Suppository","Pessary","Transdermal Patch","Granules","Mouthwash"];
-    const sourceForm=formNames.find(f=>new RegExp("\\b"+f.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\target.innerHTML=safeResults.map(r=>{const u=new URL(r.url);return '<article class="item-card"><div class="item-body"><div class="item-name">'+esc(r.title||"PCD pharma listing")+'</div><div class="item-meta">'+esc(r.domain||u.hostname)+' · <span style="color:var(--amber);font-weight:800">UNVERIFIED LISTING</span></div><p style="font-size:12px;line-height:1.55;color:var(--muted)">'+esc(r.snippet||"No product description was provided in the search result.")+'</p><div class="mini-actions"><a class="category-chip" href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer nofollow">Open source website ↗</a></div></div></article>';}).join("");")+"\\b","i").test(sourceText));
+    const sourceForm=formNames.find(f=>sourceText.toLowerCase().includes(f.toLowerCase()));
     const shownForm=dosageForm||sourceForm||"Not confirmed in listing";
     const queryWords=finderText(query).split(" ").filter(t=>t.length>2);
     const sourceWords=finderText(sourceText);
