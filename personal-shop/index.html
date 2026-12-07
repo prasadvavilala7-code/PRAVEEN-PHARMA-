@@ -255,7 +255,7 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
    const hay=finderText([i.item_name,i.composition,companyName(i.company_id)].join(" "));
    return tokens.every(t=>hay.includes(t))&&(!selectedForm||inferDosageForm(i)===selectedForm);
   }).sort((a,b)=>companyName(a.company_id).localeCompare(companyName(b.company_id))||a.item_name.localeCompare(b.item_name));
-  setStatus("finderStatus",rows.length?rows.length+" matching medicine(s) found across "+new Set(rows.map(i=>i.company_id||"unknown")).size+" saved company group(s).":"No matching medicine found in your saved company catalogue ("+companies.length+" saved companies checked).");
+  setStatus("finderStatus",rows.length?rows.length+" matching medicine(s) found across "+new Set(rows.map(i=>i.company_id||"unknown")).size+" saved company group(s)."+(selectedForm?" Dosage form: "+selectedForm+".":""):"No matching medicine found in your saved company catalogue ("+companies.length+" saved companies checked)."+(selectedForm?" Dosage form: "+selectedForm+".":""));
   if(!rows.length){target.innerHTML='<div class="empty">No match in saved companies. Searching other PCD companies online next…</div>';}
   else{
    const groups={};rows.forEach(i=>{const name=companyName(i.company_id)||"Company not linked";(groups[name]||(groups[name]=[])).push(i);});
@@ -267,6 +267,7 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
    document.querySelectorAll("[data-finder-open]").forEach(b=>b.addEventListener("click",()=>openMedicineDetail(b.dataset.finderOpen)));
    document.querySelectorAll("[data-finder-share]").forEach(b=>b.addEventListener("click",()=>shareMedicine(b.dataset.finderShare)));
   }
+  if(rows.length){setStatus("finderStatus",rows.length+" matching medicine(s) found in your saved companies. Stage 2 was skipped.");return;}
   $("onlineFinderSection").classList.remove("hidden");
   $("onlineFinderLinks").innerHTML='<a class="category-chip" target="_blank" rel="noopener noreferrer" href="https://www.pharmakhoj.com/">Browse PharmaKhoj ↗</a><a class="category-chip" target="_blank" rel="noopener noreferrer" href="https://www.trumachealthcare.net/">Browse Trumac ↗</a>';
   await searchOnlinePcdCompanies(query,selectedForm);
