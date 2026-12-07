@@ -78,7 +78,10 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
    <div id="onlineFinderSection" class="panel hidden" style="margin-top:14px">
     <div class="panel-title"><h3>Stage 2 · Other PCD Companies</h3><span class="muted">Online catalogues</span></div>
     <p class="muted">After checking your saved companies, continue to public PCD product catalogues and web search. Online listings may be incomplete; confirm current composition, MRP, pack and availability with the company.</p>
-    <div id="onlineFinderLinks" class="category-cloud"></div>
+    <div id="onlineFinderStatus" class="status" role="status">Stage 2 starts after the saved-company search.</div>
+    <div id="onlineFinderLinks" class="category-cloud" style="margin:10px 0"></div>
+    <div id="onlineFinderResults" class="item-grid"></div>
+    <div class="muted" style="font-size:11px;margin-top:12px">Online results are public search listings, not verified supplier offers. Confirm the exact composition, MRP, pack size, manufacturing/marketing company, PCD availability and current price directly with the company.</div>
    </div>
   </section>
   <section id="expiryTab" class="hidden">
@@ -243,16 +246,16 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
  function renderExpiry(){const rows=expiryRows();$("expiryList").innerHTML=rows.map(x=>{const expired=x.date<new Date(new Date().setHours(0,0,0,0));return '<div class="expiry-row"><div><strong>'+esc(x.item.item_name)+'</strong><span class="muted">'+esc(x.item.batch_number||"No batch number")+'</span></div><div class="expiry-date '+(expired?"expired":"")+'">'+(expired?"EXPIRED":"EXPIRY")+'<br>'+dateFmt(x.item.expiry_date)+'</div></div>';}).join("")||'<div class="empty">No expiry dates within the next six months.</div>';}
 
  function finderText(value){const node=document.createElement("div");node.innerHTML=String(value||"");return (node.textContent||node.innerText||"").replace(/&nbsp;/g," ").toLowerCase().replace(/[^a-z0-9.%+]+/g," ").replace(/\s+/g," ").trim();}
- function runMedicineFinder(){
-  const query=$("finderQuery").value.trim();const target=$("localFinderResults");compareMedicineIds.clear();$("finderComparePanel").classList.add("hidden");
-  if(!query){setStatus("finderStatus","Enter a medicine name or formula to search.");target.innerHTML="";$("onlineFinderSection").classList.add("hidden");return;}
-  const tokens=finderText(query).split(" ").filter(t=>t.length>1);if(!tokens.length){setStatus("finderStatus","Enter a medicine name or formula using letters or numbers.");target.innerHTML="";$("onlineFinderSection").classList.add("hidden");return;}
+ async function runMedicineFinder(){
+  const query=$("finderQuery").value.trim();const target=$("localFinderResults");compareMedicineIds.clear();$("finderComparePanel").classList.add("hidden");$("onlineFinderSection").classList.add("hidden");$("onlineFinderResults").innerHTML="";
+  if(!query){setStatus("finderStatus","Enter a medicine name or formula to search.");target.innerHTML="";return;}
+  const tokens=finderText(query).split(" ").filter(t=>t.length>1);if(!tokens.length){setStatus("finderStatus","Enter a medicine name or formula using letters or numbers.");target.innerHTML="";return;}
   const rows=items.filter(i=>i.is_active&&i.item_type==="medicine").filter(i=>{
    const hay=finderText([i.item_name,i.composition,companyName(i.company_id)].join(" "));
    return tokens.every(t=>hay.includes(t));
   }).sort((a,b)=>companyName(a.company_id).localeCompare(companyName(b.company_id))||a.item_name.localeCompare(b.item_name));
   setStatus("finderStatus",rows.length?rows.length+" matching medicine(s) found across "+new Set(rows.map(i=>i.company_id||"unknown")).size+" saved company group(s).":"No matching medicine found in your saved company catalogue ("+companies.length+" saved companies checked).");
-  if(!rows.length){target.innerHTML='<div class="empty">No match in saved companies. Continue to Stage 2 below to search other PCD companies online.</div>';}
+  if(!rows.length){target.innerHTML='<div class="empty">No match in saved companies. Searching other PCD companies online next…</div>';}
   else{
    const groups={};rows.forEach(i=>{const name=companyName(i.company_id)||"Company not linked";(groups[name]||(groups[name]=[])).push(i);});
    target.innerHTML=Object.entries(groups).map(([company,products])=>'<section style="margin-top:16px"><div class="panel-title"><h3>'+esc(company)+'</h3><span class="muted">'+products.length+' match(es)</span></div><div class="item-grid">'+products.map(i=>{
@@ -263,11 +266,26 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
    document.querySelectorAll("[data-finder-open]").forEach(b=>b.addEventListener("click",()=>openMedicineDetail(b.dataset.finderOpen)));
    document.querySelectorAll("[data-finder-share]").forEach(b=>b.addEventListener("click",()=>shareMedicine(b.dataset.finderShare)));
   }
-  const googleUrl="https://www.google.com/search?q="+encodeURIComponent('"'+query+'" PCD pharma company India product composition');
-  const pharmaKhojUrl="https://pharmakhoj.com/products?view=list";
-  const trumacUrl="https://www.trumachealthcare.net/top-50-pcd-pharma-companies-in-india/";
-  $("onlineFinderLinks").innerHTML='<a class="category-chip" target="_blank" rel="noopener noreferrer" href="'+googleUrl+'">Search this formula across PCD companies ↗</a><a class="category-chip" target="_blank" rel="noopener noreferrer" href="'+pharmaKhojUrl+'">Browse PharmaKhoj product catalogue ↗</a><a class="category-chip" target="_blank" rel="noopener noreferrer" href="'+trumacUrl+'">Browse PCD company directory ↗</a>';
   $("onlineFinderSection").classList.remove("hidden");
+  $("onlineFinderLinks").innerHTML='<a class="category-chip" target="_blank" rel="noopener noreferrer" href="https://www.pharmakhoj.com/">Browse PharmaKhoj ↗</a><a class="category-chip" target="_blank" rel="noopener noreferrer" href="https://www.trumachealthcare.net/">Browse Trumac ↗</a>';
+  await searchOnlinePcdCompanies(query);
+ }
+ async function searchOnlinePcdCompanies(query){
+  const status=$("onlineFinderStatus"),target=$("onlineFinderResults");
+  status.textContent="Stage 2: Searching public web listings for PCD pharma companies…";target.innerHTML='<div class="empty">Searching online PCD catalogues. This may take a few seconds.</div>';
+  const button=$("runFinderButton");button.disabled=true;
+  try{
+   const {data,error}=await db.functions.invoke("pcd-company-search",{body:{query}});
+   if(error)throw error;
+   if(!data||data.error)throw new Error(data?.error||"Online search returned no response.");
+   const results=Array.isArray(data.results)?data.results:[];
+   status.textContent=data.message||("Found "+results.length+" public listings.");
+   if(!results.length){target.innerHTML='<div class="empty">No public listings found for this search. Try the generic medicine name or formula without strengths.</div>';return;}
+   target.innerHTML=results.map(r=>'<article class="item-card"><div class="item-body"><div class="item-name">'+esc(r.title||"PCD pharma listing")+'</div><div class="item-meta">'+esc(r.domain||"Public website")+' · <span style="color:var(--amber);font-weight:800">UNVERIFIED LISTING</span></div><p style="font-size:12px;line-height:1.55;color:var(--muted)">'+esc(r.snippet||"No product description was provided in the search result.")+'</p><div class="mini-actions"><a class="category-chip" href="'+esc(r.url||"#")+'" target="_blank" rel="noopener noreferrer">Open source website ↗</a></div></div></article>').join("");
+  }catch(err){
+   status.textContent="Online search could not be completed: "+(err.message||"Please try again.");
+   target.innerHTML='<div class="empty">The online PCD search service is temporarily unavailable. Your saved-company results above are still available.</div>';
+  }finally{button.disabled=false;}
  }
  function renderFinderComparison(){
   const selected=items.filter(i=>compareMedicineIds.has(i.id));const panel=$("finderComparePanel");
