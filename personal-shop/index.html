@@ -242,7 +242,7 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
  function expiryRows(){const now=new Date();now.setHours(0,0,0,0);const limit=new Date(now);limit.setDate(limit.getDate()+183);return items.filter(i=>i.is_active&&i.expiry_date).map(i=>({item:i,date:new Date(i.expiry_date+"T00:00:00")})).filter(x=>x.date<=limit).sort((a,b)=>a.date-b.date);}
  function renderExpiry(){const rows=expiryRows();$("expiryList").innerHTML=rows.map(x=>{const expired=x.date<new Date(new Date().setHours(0,0,0,0));return '<div class="expiry-row"><div><strong>'+esc(x.item.item_name)+'</strong><span class="muted">'+esc(x.item.batch_number||"No batch number")+'</span></div><div class="expiry-date '+(expired?"expired":"")+'">'+(expired?"EXPIRED":"EXPIRY")+'<br>'+dateFmt(x.item.expiry_date)+'</div></div>';}).join("")||'<div class="empty">No expiry dates within the next six months.</div>';}
 
- function finderText(value){const node=document.createElement("div");node.innerHTML=String(value||"");return (node.textContent||node.innerText||"").replace(/&nbsp;/g," ").toLowerCase().replace(/[^a-z0-9.%+]+/g," ").replace(/\\s+/g," ").trim();}
+ function finderText(value){const node=document.createElement("div");node.innerHTML=String(value||"");return (node.textContent||node.innerText||"").replace(/&nbsp;/g," ").toLowerCase().replace(/[^a-z0-9.%+]+/g," ").replace(/\s+/g," ").trim();}
  function runMedicineFinder(){
   const query=$("finderQuery").value.trim();const target=$("localFinderResults");compareMedicineIds.clear();$("finderComparePanel").classList.add("hidden");
   if(!query){setStatus("finderStatus","Enter a medicine name or formula to search.");target.innerHTML="";$("onlineFinderSection").classList.add("hidden");return;}
