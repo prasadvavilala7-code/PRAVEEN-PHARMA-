@@ -50,7 +50,7 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
   <section class="stats">
    <div class="stat"><div class="stat-label">MEDICINES</div><div class="stat-value" id="totalItems">—</div><div class="stat-foot">Saved medicine records</div></div>
    <div class="stat"><div class="stat-label">COMPANIES</div><div class="stat-value" id="companyCount">—</div><div class="stat-foot">Saved company catalogue</div></div>
-   <div class="stat warning"><div class="stat-label">EXPIRING SOON</div><div class="stat-value" id="expiryCount">—</div><div class="stat-foot">Within the next six months</div></div>
+   <div class="stat warning"><div class="stat-label">EXPIRY ALERTS</div><div class="stat-value" id="expiryCount">—</div><div class="stat-foot">Within the next six months</div></div>
    <div class="stat"><div class="stat-label">CATEGORIES</div><div class="stat-value" id="categoryCount">—</div><div class="stat-foot">Medicine categories</div></div>
   </section>
   <div class="toolbar">
@@ -246,7 +246,7 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
  function runMedicineFinder(){
   const query=$("finderQuery").value.trim();const target=$("localFinderResults");compareMedicineIds.clear();$("finderComparePanel").classList.add("hidden");
   if(!query){setStatus("finderStatus","Enter a medicine name or formula to search.");target.innerHTML="";$("onlineFinderSection").classList.add("hidden");return;}
-  const tokens=finderText(query).split(" ").filter(t=>t.length>1);
+  const tokens=finderText(query).split(" ").filter(t=>t.length>1);if(!tokens.length){setStatus("finderStatus","Enter a medicine name or formula using letters or numbers.");target.innerHTML="";$("onlineFinderSection").classList.add("hidden");return;}
   const rows=items.filter(i=>i.is_active&&i.item_type==="medicine").filter(i=>{
    const hay=finderText([i.item_name,i.composition,companyName(i.company_id)].join(" "));
    return tokens.every(t=>hay.includes(t));
