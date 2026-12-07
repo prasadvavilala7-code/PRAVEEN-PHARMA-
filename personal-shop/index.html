@@ -70,7 +70,7 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
    <div class="panel">
     <div class="panel-title"><h3>Smart Medicine Finder</h3><span class="muted">Saved companies first</span></div>
     <p class="muted" style="margin:0 0 12px">Enter a medicine name or formula. First we check the medicines saved under your companies.</p>
-    <div class="filters"><input id="finderQuery" class="searchbox" type="search" placeholder="Medicine name or formula (e.g. Paracetamol 500 mg)"><button id="runFinderButton" class="primary">Search saved companies</button></div>
+    <div class="filters"><input id="finderQuery" class="searchbox" type="search" placeholder="Medicine name or formula (e.g. Paracetamol 500 mg)"><select id="finderDosageForm" aria-label="Dosage form" style="min-width:170px;border:1px solid #d8e1e8;border-radius:11px;padding:10px;background:#fff;color:var(--ink)"><option value="">Auto-detect dosage form</option><option>Tablet</option><option>Capsule</option><option>Injection</option><option>Syrup</option><option>Suspension</option><option>Drops</option><option>Eye Drops</option><option>Ear Drops</option><option>Nasal Drops</option><option>Ointment</option><option>Cream</option><option>Gel</option><option>Lotion</option><option>Powder</option><option>Sachet</option><option>Spray</option><option>Inhaler</option><option>Dispersible Tablet</option><option>Chewable Tablet</option><option>Softgel</option><option>Suppository</option><option>Pessary</option><option>Transdermal Patch</option><option>Granules</option><option>Dry Syrup</option><option>Mouthwash</option><option>Other</option></select><button id="runFinderButton" class="primary">Search medicines</button></div><div class="muted" style="font-size:11px;margin:-4px 0 10px">Dosage form is inferred from saved product details where possible. Formula alone may not identify the form, so choose it when known.</div>
     <div id="finderStatus" class="status" role="status">Search your saved company catalogue first.</div>
     <div id="localFinderResults"></div>
     <div id="finderComparePanel" class="hidden" style="margin-top:14px"></div>
@@ -246,15 +246,16 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
  function renderExpiry(){const rows=expiryRows();$("expiryList").innerHTML=rows.map(x=>{const expired=x.date<new Date(new Date().setHours(0,0,0,0));return '<div class="expiry-row"><div><strong>'+esc(x.item.item_name)+'</strong><span class="muted">'+esc(x.item.batch_number||"No batch number")+'</span></div><div class="expiry-date '+(expired?"expired":"")+'">'+(expired?"EXPIRED":"EXPIRY")+'<br>'+dateFmt(x.item.expiry_date)+'</div></div>';}).join("")||'<div class="empty">No expiry dates within the next six months.</div>';}
 
  function finderText(value){const node=document.createElement("div");node.innerHTML=String(value||"");return (node.textContent||node.innerText||"").replace(/&nbsp;/g," ").toLowerCase().replace(/[^a-z0-9.%+]+/g," ").replace(/\s+/g," ").trim();}
- async function runMedicineFinder(){
-  const query=$("finderQuery").value.trim();const target=$("localFinderResults");compareMedicineIds.clear();$("finderComparePanel").classList.add("hidden");$("onlineFinderSection").classList.add("hidden");$("onlineFinderResults").innerHTML="";
+ function inferDosageForm(item){const text=finderText([item.item_name,item.category,item.pack_size,item.composition].join(" "));const rules=[["Eye Drops",/\b(eye drops?|ophthalmic)\b/],["Ear Drops",/\b(ear drops?|otic)\b/],["Nasal Drops",/\b(nasal drops?|nasal)\b/],["Dry Syrup",/\b(dry syrup|powder for oral suspension)\b/],["Dispersible Tablet",/\b(dispersible tablets?|dt tablets?)\b/],["Chewable Tablet",/\b(chewable tablets?)\b/],["Transdermal Patch",/\b(transdermal patch|patches)\b/],["Mouthwash",/\b(mouth ?wash|gargle)\b/],["Softgel",/\b(soft ?gel|softgel)\b/],["Suppository",/\bsuppositor(y|ies)\b/],["Pessary",/\bpessar(y|ies)\b/],["Inhaler",/\binhal(er|ation)\b/],["Spray",/\bspray\b/],["Injection",/\b(injection|injectable|ampoule|vial)\b/],["Suspension",/\bsuspension\b/],["Syrup",/\bsyrup\b/],["Drops",/\bdrops?\b/],["Ointment",/\b(ointment|oint)\b/],["Cream",/\bcream\b/],["Gel",/\bgel\b/],["Lotion",/\blotion\b/],["Powder",/\bpowder\b/],["Sachet",/\bsachet\b/],["Granules",/\bgranules?\b/],["Capsule",/\b(capsule|capsules|cap)\b/],["Tablet",/\b(tablet|tablets|tab)\b/]];for(const [name,re] of rules)if(re.test(text))return name;return "";}
+  async function runMedicineFinder(){
+  const query=$("finderQuery").value.trim();const selectedForm=$("finderDosageForm").value;const target=$("localFinderResults");compareMedicineIds.clear();$("finderComparePanel").classList.add("hidden");$("onlineFinderSection").classList.add("hidden");$("onlineFinderResults").innerHTML="";
   if(!query){setStatus("finderStatus","Enter a medicine name or formula to search.");target.innerHTML="";return;}
   const tokens=finderText(query).split(" ").filter(t=>t.length>1);if(!tokens.length){setStatus("finderStatus","Enter a medicine name or formula using letters or numbers.");target.innerHTML="";return;}
   const rows=items.filter(i=>i.is_active&&i.item_type==="medicine").filter(i=>{
    const hay=finderText([i.item_name,i.composition,companyName(i.company_id)].join(" "));
-   return tokens.every(t=>hay.includes(t));
+   return tokens.every(t=>hay.includes(t))&&(!selectedForm||inferDosageForm(i)===selectedForm);
   }).sort((a,b)=>companyName(a.company_id).localeCompare(companyName(b.company_id))||a.item_name.localeCompare(b.item_name));
-  setStatus("finderStatus",rows.length?rows.length+" matching medicine(s) found across "+new Set(rows.map(i=>i.company_id||"unknown")).size+" saved company group(s).":"No matching medicine found in your saved company catalogue ("+companies.length+" saved companies checked).");
+  setStatus("finderStatus",rows.length?rows.length+" matching medicine(s) found across "+new Set(rows.map(i=>i.company_id||"unknown")).size+" saved company group(s)."+(selectedForm?" Dosage form: "+selectedForm+".":""):"No matching medicine found in your saved company catalogue ("+companies.length+" saved companies checked)."+(selectedForm?" Dosage form: "+selectedForm+".":""));
   if(!rows.length){target.innerHTML='<div class="empty">No match in saved companies. Searching other PCD companies online next…</div>';}
   else{
    const groups={};rows.forEach(i=>{const name=companyName(i.company_id)||"Company not linked";(groups[name]||(groups[name]=[])).push(i);});
@@ -266,16 +267,17 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
    document.querySelectorAll("[data-finder-open]").forEach(b=>b.addEventListener("click",()=>openMedicineDetail(b.dataset.finderOpen)));
    document.querySelectorAll("[data-finder-share]").forEach(b=>b.addEventListener("click",()=>shareMedicine(b.dataset.finderShare)));
   }
+  if(rows.length){setStatus("finderStatus",rows.length+" matching medicine(s) found in your saved companies. Stage 2 was skipped.");return;}
   $("onlineFinderSection").classList.remove("hidden");
   $("onlineFinderLinks").innerHTML='<a class="category-chip" target="_blank" rel="noopener noreferrer" href="https://www.pharmakhoj.com/">Browse PharmaKhoj ↗</a><a class="category-chip" target="_blank" rel="noopener noreferrer" href="https://www.trumachealthcare.net/">Browse Trumac ↗</a>';
-  await searchOnlinePcdCompanies(query);
+  await searchOnlinePcdCompanies(query,selectedForm);
  }
- async function searchOnlinePcdCompanies(query){
+ async function searchOnlinePcdCompanies(query,dosageForm){
   const status=$("onlineFinderStatus"),target=$("onlineFinderResults");
   status.textContent="Stage 2: Searching India-based PCD pharma companies (English results)…";target.innerHTML='<div class="empty">Searching online PCD catalogues. This may take a few seconds.</div>';
   const button=$("runFinderButton");button.disabled=true;
   try{
-   const {data,error}=await db.functions.invoke("pcd-company-search",{body:{query}});
+   const {data,error}=await db.functions.invoke("pcd-company-search",{body:{query,dosageForm:dosageForm||""}});
    if(error)throw error;
    if(!data||data.error)throw new Error(data?.error||"Online search returned no response.");
    const results=Array.isArray(data.results)?data.results:[];
