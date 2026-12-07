@@ -76,12 +76,12 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
     <div id="finderComparePanel" class="hidden" style="margin-top:14px"></div>
    </div>
    <div id="onlineFinderSection" class="panel hidden" style="margin-top:14px">
-    <div class="panel-title"><h3>Stage 2 · Other PCD Companies</h3><span class="muted">Online catalogues</span></div>
-    <p class="muted">After checking your saved companies, continue to public PCD product catalogues and web search. Online listings may be incomplete; confirm current composition, MRP, pack and availability with the company.</p>
+    <div class="panel-title"><h3>Stage 2 · Indian PCD Companies</h3><span class="muted">India · English</span></div>
+    <p class="muted">After checking your saved companies, search public listings for India-based PCD and pharmaceutical companies. Results are shown in English where available. Confirm composition, MRP, pack and availability directly with the company.</p>
     <div id="onlineFinderStatus" class="status" role="status">Stage 2 starts after the saved-company search.</div>
     <div id="onlineFinderLinks" class="category-cloud" style="margin:10px 0"></div>
     <div id="onlineFinderResults" class="item-grid"></div>
-    <div class="muted" style="font-size:11px;margin-top:12px">Online results are public search listings, not verified supplier offers. Confirm the exact composition, MRP, pack size, manufacturing/marketing company, PCD availability and current price directly with the company.</div>
+    <div class="muted" style="font-size:11px;margin-top:12px">Indian company results are public search listings, not verified supplier offers. Confirm the exact composition, MRP, pack size, manufacturing/marketing company, PCD availability and current price directly with the company.</div>
    </div>
   </section>
   <section id="expiryTab" class="hidden">
@@ -272,7 +272,7 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
  }
  async function searchOnlinePcdCompanies(query){
   const status=$("onlineFinderStatus"),target=$("onlineFinderResults");
-  status.textContent="Stage 2: Searching public web listings for PCD pharma companies…";target.innerHTML='<div class="empty">Searching online PCD catalogues. This may take a few seconds.</div>';
+  status.textContent="Stage 2: Searching India-based PCD pharma companies (English results)…";target.innerHTML='<div class="empty">Searching online PCD catalogues. This may take a few seconds.</div>';
   const button=$("runFinderButton");button.disabled=true;
   try{
    const {data,error}=await db.functions.invoke("pcd-company-search",{body:{query}});
