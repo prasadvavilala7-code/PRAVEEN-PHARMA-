@@ -22,15 +22,19 @@ It imports all existing medicine rows (76 at setup time) and installs a trigger 
 
 Adding a medicine from this app creates a medicine row with `public_approved = false`; it is not automatically published to the public brochure. The admin still controls company assignment and brochure approval. General items remain only in the private shop.
 
-## Deploy as a separate Cloudflare Pages project
-Use the existing GitHub repository but create a **new** Cloudflare Pages project:
+## Deploy
+The app is in its own `personal-shop/` folder. If the current Cloudflare Pages project publishes the repository root, it will be available at:
+
+`https://praveen-pharma.pages.dev/personal-shop/`
+
+The root brochure remains at its existing URL. If the current Pages project does not publish repository subfolders, create a separate Cloudflare Pages project using:
 - Repository: `prasadvavilala7-code/PRAVEEN-PHARMA-`
 - Production branch: `main`
 - Build command: leave blank
 - Build output directory: `personal-shop`
 - Root directory: `/`
 
-This keeps the current PRAVEEN PHARMA site deployment unchanged. The generated `*.pages.dev` address will belong to the new Pages project.
+The separate project would get its own `*.pages.dev` URL.
 
 ## Login
 Use the same owner account already configured for PRAVEEN PHARMA Admin. No signup route is included. The database policies only allow the configured owner UUID.
