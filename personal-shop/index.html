@@ -158,7 +158,16 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
   document.querySelectorAll("[data-share-medicine]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();shareMedicine(b.dataset.shareMedicine);}));
  }
  let selectedMedicineId=null;
- function medicineShareText(i){const price=i.common_price==null||i.common_price===""?"Not set":"₹"+Number(i.common_price).toFixed(2);return "MRP: "+price+"\nFormula: "+(i.composition||"Not provided");}
+ function formulaPoints(value){
+  const raw=String(value||"").replace(/\r/g,"").trim();
+  if(!raw)return [];
+  return raw.split("\n").map(line=>line.trim()).filter(Boolean).map(line=>line.replace(/^[•\-–*]+\s*/,""));
+ }
+ function medicineShareText(i){
+  const price=i.common_price==null||i.common_price===""?"Not set":"₹"+Number(i.common_price).toFixed(2);
+  const points=formulaPoints(i.composition);
+  return "MRP: "+price+"\nFormula / Composition:\n"+(points.length?points.map(p=>"• "+p).join("\n"):"• Not provided");
+ }
  async function shareMedicine(id){
   const i=items.find(x=>x.id===id&&x.item_type==="medicine");if(!i)return;
   const shareText=medicineShareText(i);
@@ -180,7 +189,8 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
  function openMedicineDetail(id){
   const i=items.find(x=>x.id===id&&x.item_type==="medicine");if(!i)return;selectedMedicineId=id;
   $("medicineDetailTitle").textContent=i.item_name||"Medicine Details";
-  $("medicineDetailContent").innerHTML='<div style="display:grid;gap:14px"><div style="height:230px;background:#f4f7f9;border-radius:13px;display:grid;place-items:center;overflow:hidden;color:#9aa9b5;font-size:40px">'+(i.image_url?'<img src="'+esc(i.image_url)+'" alt="Medicine photo" style="width:100%;height:100%;object-fit:contain">':"✚")+'</div><div><div class="muted" style="font-size:11px;font-weight:800">MRP</div><div style="font:800 23px Manrope;color:var(--navy)">'+(i.common_price==null||i.common_price===""?"Not set":"₹"+Number(i.common_price).toFixed(2))+'</div></div><div><div class="muted" style="font-size:11px;font-weight:800;margin-bottom:5px">FORMULA / COMPOSITION</div><div style="white-space:pre-wrap;line-height:1.6">'+esc(i.composition||"Not provided")+'</div></div></div>';
+  const formulaList=formulaPoints(i.composition);
+  $("medicineDetailContent").innerHTML='<div style="display:grid;gap:14px"><div style="height:230px;background:#f4f7f9;border-radius:13px;display:grid;place-items:center;overflow:hidden;color:#9aa9b5;font-size:40px">'+(i.image_url?'<img src="'+esc(i.image_url)+'" alt="Medicine photo" style="width:100%;height:100%;object-fit:contain">':"✚")+'</div><div><div class="muted" style="font-size:11px;font-weight:800">MRP</div><div style="font:800 23px Manrope;color:var(--navy)">'+(i.common_price==null||i.common_price===""?"Not set":"₹"+Number(i.common_price).toFixed(2))+'</div></div><div><div class="muted" style="font-size:11px;font-weight:800;margin-bottom:5px">FORMULA / COMPOSITION</div>'+(formulaList.length?'<ul style="margin:0;padding-left:20px;line-height:1.7">'+formulaList.map(p=>'<li>'+esc(p)+'</li>').join("")+'</ul>':'<div>Not provided</div>')+'</div></div>'
   $("medicineDetailModal").classList.remove("hidden");
  }
  function closeMedicineDetail(){$("medicineDetailModal").classList.add("hidden");selectedMedicineId=null;}
