@@ -1,0 +1,11 @@
+{
+  "name": "PRAVEEN PHARMA SHOP",
+  "short_name": "PP SHOP",
+  "description": "Private shop inventory for PRAVEEN PHARMA",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f8",
+  "theme_color": "#102b43",
+  "icons": []
+}
