@@ -24,6 +24,7 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
 .modal{position:fixed;inset:0;background:#07182799;z-index:20;display:grid;place-items:center;padding:16px}.modal-card{width:min(620px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 24px 70px #0005}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.modal-head h3{font:800 18px Manrope;color:var(--navy);margin:0}.close{border:0;background:#f1f4f6;border-radius:9px;width:34px;height:34px;font-size:20px;color:#53687a}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.form-grid .wide{grid-column:1/-1}.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.danger{background:#fff0f0;color:var(--red);border:1px solid #f3d5d5;border-radius:10px;padding:9px 12px;font-weight:750}
 .bottom-nav{display:none}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.stat{padding:14px}.stat-value{font-size:23px}.welcome h2{font-size:21px}.topbar{padding:12px 14px}.user-pill{display:none}.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:10;display:grid;grid-template-columns:repeat(4,1fr);padding:7px 5px calc(7px + env(safe-area-inset-bottom));background:#fffF;border-top:1px solid var(--line);backdrop-filter:blur(14px)}.bottom-nav button{border:0;background:transparent;color:#607487;font-size:10px;font-weight:750;padding:5px}.bottom-nav button span{display:block;font-size:18px;margin-bottom:2px}.bottom-nav button.active{color:var(--navy)}main{padding:16px 12px 100px}.toolbar{align-items:stretch}.toolbar-actions{width:100%}.toolbar-actions button{flex:1}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.list-table{min-width:580px}}
+.item-card.medicine-card{cursor:pointer}.item-card.medicine-card:focus{outline:3px solid #4586a4;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -104,6 +105,14 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
  </form>
 </div>
 
+<div id="medicineDetailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="medicineDetailTitle">
+ <section class="modal-card" style="width:min(520px,100%)">
+  <div class="modal-head"><h3 id="medicineDetailTitle">Medicine Details</h3><button type="button" id="closeMedicineDetail" class="close" aria-label="Close">×</button></div>
+  <div id="medicineDetailContent"></div>
+  <div class="form-actions"><button type="button" id="detailShareButton" class="primary gold">Share Medicine</button><button type="button" id="closeMedicineDetailBottom" class="tab-btn">Close</button></div>
+ </section>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (async function(){
@@ -139,7 +148,45 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
  function renderAll(){renderStats();renderItems();renderExpiry();renderHistory();renderCategories();fillCategoryFilter();}
  function renderStats(){const active=items.filter(i=>i.is_active);$("totalItems").textContent=active.length;$("availableItems").textContent=active.filter(i=>num(i.stock_quantity)>0).length;$("lowItems").textContent=active.filter(i=>stockState(i)==="low").length;$("outItems").textContent=active.filter(i=>stockState(i)==="out").length;}
  function fillCategoryFilter(){const current=$("categoryFilter").value;const cats=[...new Set(items.map(i=>i.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b));$("categoryFilter").innerHTML='<option value="">All categories</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");$("categoryFilter").value=cats.includes(current)?current:"";}
- function renderItems(){const q=$("searchInput").value.trim().toLowerCase(),cat=$("categoryFilter").value,type=$("typeFilter").value;const rows=items.filter(i=>i.is_active&&(!cat||i.category===cat)&&(!type||i.item_type===type)&&(!q||[i.item_name,i.composition,i.category,companyName(i.company_id)].some(v=>String(v||"").toLowerCase().includes(q))));$("itemCount").textContent=rows.length+" items";$("itemGrid").innerHTML=rows.map(i=>'<article class="item-card"><div class="item-photo">'+(i.image_url?'<img src="'+esc(i.image_url)+'" alt="'+esc(i.item_name)+'" loading="lazy">':"✚")+'</div><div class="item-body"><div class="item-name">'+esc(i.item_name)+'</div><div class="item-meta">'+esc(i.category||"Uncategorised")+(i.item_type==="medicine"&&companyName(i.company_id)?" · "+esc(companyName(i.company_id)):"")+'</div><div class="item-bottom"><div><div class="stock-num">'+num(i.stock_quantity)+'</div><div class="muted" style="font-size:10px">Stock quantity</div></div>'+statusTag(i)+'</div><div class="item-meta">'+(i.expiry_date?"Expiry: "+dateFmt(i.expiry_date):"No expiry date")+'</div><div class="mini-actions" style="margin-top:10px"><button data-edit="'+i.id+'">Edit / Stock</button></div></div></article>').join("")||'<div class="empty">No items found. Use “Add Item” to add your first shop item.</div>';document.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>openEdit(b.dataset.edit)));}
+ function renderItems(){
+  const q=$("searchInput").value.trim().toLowerCase(),cat=$("categoryFilter").value,type=$("typeFilter").value;
+  const rows=items.filter(i=>i.is_active&&(!cat||i.category===cat)&&(!type||i.item_type===type)&&(!q||[i.item_name,i.composition,i.category,companyName(i.company_id)].some(v=>String(v||"").toLowerCase().includes(q))));
+  $("itemCount").textContent=rows.length+" items";
+  $("itemGrid").innerHTML=rows.map(i=>'<article class="item-card '+(i.item_type==="medicine"?"medicine-card":"")+'" '+(i.item_type==="medicine"?'role="button" tabindex="0" data-open-medicine="'+i.id+'"':'')+'><div class="item-photo">'+(i.image_url?'<img src="'+esc(i.image_url)+'" alt="'+esc(i.item_name)+'" loading="lazy">':"✚")+'</div><div class="item-body"><div class="item-name">'+esc(i.item_name)+'</div><div class="item-meta">'+esc(i.category||"Uncategorised")+(i.item_type==="medicine"&&companyName(i.company_id)?" · "+esc(companyName(i.company_id)):"")+'</div><div class="item-bottom"><div><div class="stock-num">'+num(i.stock_quantity)+'</div><div class="muted" style="font-size:10px">Stock quantity</div></div>'+statusTag(i)+'</div><div class="item-meta">'+(i.expiry_date?"Expiry: "+dateFmt(i.expiry_date):"No expiry date")+'</div><div class="mini-actions" style="margin-top:10px"><button data-edit="'+i.id+'">Edit / Stock</button>'+(i.item_type==="medicine"?'<button data-share-medicine="'+i.id+'">Share</button>':'')+'</div></div></article>').join("")||'<div class="empty">No items found. Use “Add Item” to add your first shop item.</div>';
+  document.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();openEdit(b.dataset.edit);}));
+  document.querySelectorAll("[data-open-medicine]").forEach(el=>{el.addEventListener("click",()=>openMedicineDetail(el.dataset.openMedicine));el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openMedicineDetail(el.dataset.openMedicine);}});});
+  document.querySelectorAll("[data-share-medicine]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();shareMedicine(b.dataset.shareMedicine);}));
+ }
+ let selectedMedicineId=null;
+ function medicineShareText(i){const price=i.common_price==null||i.common_price===""?"Not set":"₹"+Number(i.common_price).toFixed(2);return "MRP: "+price+"\nFormula: "+(i.composition||"Not provided");}
+ async function shareMedicine(id){
+  const i=items.find(x=>x.id===id&&x.item_type==="medicine");if(!i)return;
+  const shareText=medicineShareText(i);
+  try{
+   if(i.image_url&&navigator.share&&navigator.canShare&&typeof File!=="undefined"){
+    const response=await fetch(i.image_url);if(!response.ok)throw new Error("Photo could not be loaded");
+    const blob=await response.blob();const file=new File([blob],"medicine-photo."+(blob.type.split("/")[1]||"jpg"),{type:blob.type||"image/jpeg"});
+    if(navigator.canShare({files:[file]})){await navigator.share({files:[file],text:shareText});return;}
+   }
+   if(navigator.share){await navigator.share({title:i.item_name,text:shareText+(i.image_url?"\nPhoto: "+i.image_url:"")});return;}
+   await navigator.clipboard.writeText(shareText+(i.image_url?"\nPhoto: "+i.image_url:""));
+   alert("MRP, formula and photo link copied. Paste to share.");
+  }catch(err){
+   if(err&&err.name==="AbortError")return;
+   try{await navigator.clipboard.writeText(shareText+(i.image_url?"\nPhoto: "+i.image_url:""));alert("MRP, formula and photo link copied. Paste to share.");}
+   catch(_){alert("Share failed. Please check the medicine photo URL and browser permissions.");}
+  }
+ }
+ function openMedicineDetail(id){
+  const i=items.find(x=>x.id===id&&x.item_type==="medicine");if(!i)return;selectedMedicineId=id;
+  $("medicineDetailTitle").textContent=i.item_name||"Medicine Details";
+  $("medicineDetailContent").innerHTML='<div style="display:grid;gap:14px"><div style="height:230px;background:#f4f7f9;border-radius:13px;display:grid;place-items:center;overflow:hidden;color:#9aa9b5;font-size:40px">'+(i.image_url?'<img src="'+esc(i.image_url)+'" alt="Medicine photo" style="width:100%;height:100%;object-fit:contain">':"✚")+'</div><div><div class="muted" style="font-size:11px;font-weight:800">MRP</div><div style="font:800 23px Manrope;color:var(--navy)">'+(i.common_price==null||i.common_price===""?"Not set":"₹"+Number(i.common_price).toFixed(2))+'</div></div><div><div class="muted" style="font-size:11px;font-weight:800;margin-bottom:5px">FORMULA / COMPOSITION</div><div style="white-space:pre-wrap;line-height:1.6">'+esc(i.composition||"Not provided")+'</div></div></div>';
+  $("medicineDetailModal").classList.remove("hidden");
+ }
+ function closeMedicineDetail(){$("medicineDetailModal").classList.add("hidden");selectedMedicineId=null;}
+ $("closeMedicineDetail").addEventListener("click",closeMedicineDetail);
+ $("closeMedicineDetailBottom").addEventListener("click",closeMedicineDetail);
+ $("detailShareButton").addEventListener("click",()=>{if(selectedMedicineId)shareMedicine(selectedMedicineId);});
  function expiryRows(){const now=new Date();now.setHours(0,0,0,0);const limit=new Date(now);limit.setDate(limit.getDate()+183);return items.filter(i=>i.is_active&&i.expiry_date).map(i=>({item:i,date:new Date(i.expiry_date+"T00:00:00")})).filter(x=>x.date<=limit).sort((a,b)=>a.date-b.date);}
  function renderExpiry(){const rows=expiryRows();$("expiryList").innerHTML=rows.map(x=>{const expired=x.date<new Date(new Date().setHours(0,0,0,0));return '<div class="expiry-row"><div><strong>'+esc(x.item.item_name)+'</strong><span class="muted">'+esc(x.item.batch_number||"No batch number")+' · Stock '+num(x.item.stock_quantity)+'</span></div><div class="expiry-date '+(expired?"expired":"")+'">'+(expired?"EXPIRED":"EXPIRY")+'<br>'+dateFmt(x.item.expiry_date)+'</div></div>';}).join("")||'<div class="empty">No expiry dates within the next six months.</div>';}
  function renderHistory(){const rows=history.map(h=>{const item=items.find(i=>i.id===h.item_id);return '<tr><td><strong>'+esc(item?item.item_name:"Deleted item")+'</strong><br><span class="muted">'+esc(h.note||"")+'</span></td><td>'+esc(h.action.replace("_"," "))+'</td><td>'+num(h.previous_quantity)+'</td><td>'+num(h.new_quantity)+'</td><td>'+(num(h.change_quantity)>0?"+":"")+num(h.change_quantity)+'</td><td>'+stampFmt(h.created_at)+'</td></tr>';}).join("");$("historyBody").innerHTML=rows||'<tr><td colspan="6" class="muted">No stock changes recorded yet.</td></tr>';}
