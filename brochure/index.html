@@ -36,7 +36,7 @@ footer{background:var(--navy);color:#e3eaf3;text-align:center;padding:22px 12px;
 <div class="modal-backdrop" id="medicineModal" role="dialog" aria-modal="true" aria-label="Medicine information"><div class="modal-panel"><button class="modal-close" type="button" data-close-modal aria-label="Close">×</button><div id="medicineModalContent"></div></div></div>
 <div class="modal-backdrop" id="photoModal" role="dialog" aria-modal="true" aria-label="Product photo"><div class="modal-panel photo-modal-panel"><button class="modal-close" type="button" data-close-modal aria-label="Close">×</button><img id="photoModalImage" alt="Medicine product photo"></div></div>
 <button type="button" class="request-float" id="openRequestCart">Order Request (0)</button>
-<div class="modal-backdrop" id="requestModal" role="dialog" aria-modal="true" aria-label="Medicine order request"><div class="modal-panel"><button class="modal-close" type="button" data-close-modal aria-label="Close">×</button><div style="max-width:760px;margin:0 auto"><h2 style="font-size:28px;margin:12px 54px 16px 0">Your Medicine Request</h2><p class="status">Check your selected medicines and quantities, then send your request to PRAVEEN PHARMA.</p><ul class="request-items" id="requestCartItems"></ul><form id="requestForm" class="request-form"><label for="requestCustomerName">Customer / Shop Name</label><input id="requestCustomerName" name="customer_name" maxlength="100" required placeholder="Enter customer or medical shop name"><label for="requestCustomerPhone">Mobile Number</label><input id="requestCustomerPhone" name="customer_phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" minlength="10" required placeholder="10-digit mobile number"><button class="request-submit" type="submit" id="submitRequest" style="margin-top:16px;width:100%">Send Order Request</button><p class="request-status" id="requestSubmitStatus" role="status" aria-live="polite"></p></form></div></div></div>
+<div class="modal-backdrop" id="requestModal" role="dialog" aria-modal="true" aria-label="Medicine order request"><div class="modal-panel"><button class="modal-close" type="button" data-close-modal aria-label="Close">×</button><div style="max-width:760px;margin:0 auto"><h2 style="font-size:28px;margin:12px 54px 16px 0">Your Medicine Request</h2><p class="status">Check your selected medicines and quantities, then send your request to PRAVEEN PHARMA.</p><ul class="request-items" id="requestCartItems"></ul><form id="requestForm" class="request-form"><label for="requestCustomerName">Customer / Shop Name</label><input id="requestCustomerName" name="customer_name" maxlength="100" required placeholder="Enter customer or medical shop name"><label for="requestCustomerPhone">Mobile Number</label><input id="requestCustomerPhone" name="customer_phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" minlength="10" required placeholder="10-digit mobile number"><label for="requestDeliveryAddress">Full Delivery Address</label><input id="requestDeliveryAddress" name="delivery_address" maxlength="250" required autocomplete="street-address" placeholder="House / street / area"><label for="requestTown">Village / Town</label><input id="requestTown" name="town" maxlength="100" required autocomplete="address-level2" placeholder="Village or town"><div class="row"><div><label for="requestDistrict">District</label><input id="requestDistrict" name="district" maxlength="100" required placeholder="District"></div><div><label for="requestPincode">PIN Code</label><input id="requestPincode" name="pincode" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required autocomplete="postal-code" placeholder="6-digit PIN code"></div></div><button type="button" class="request-submit" id="useMyLocation" style="margin-top:10px;background:#17633e">Use My Location</button><p class="request-status" id="locationStatus" role="status" aria-live="polite">Optional: allow location access to attach a Google Maps pin. You can also enter your address manually.</p><input type="hidden" id="requestLatitude"><input type="hidden" id="requestLongitude"><button class="request-submit" type="submit" id="submitRequest" style="margin-top:16px;width:100%">Send Order Request</button><p class="request-status" id="requestSubmitStatus" role="status" aria-live="polite"></p></form></div></div></div>
 <footer><strong id="footerName">PRAVEEN PHARMA</strong><br><span id="addressFooter">Opp. Union Bank, Sircilla, Telangana, India</span><br><span id="phoneFooter"></span><br>For product availability and business enquiries, please contact us directly.</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -157,21 +157,38 @@ function searchKey(v){return String(v==null?"":v).toLocaleLowerCase().normalize(
   event.preventDefault();
   if(!requestCart.length){$("requestSubmitStatus").textContent="Please add at least one medicine.";return;}
   const name=$("requestCustomerName").value.trim(),phone=$("requestCustomerPhone").value.replace(/\D/g,"");
+  const deliveryAddress=$("requestDeliveryAddress").value.trim(),town=$("requestTown").value.trim(),district=$("requestDistrict").value.trim(),pincode=$("requestPincode").value.replace(/\D/g,"");
+  const latitude=Number($("requestLatitude").value),longitude=Number($("requestLongitude").value);
   if(name.length<2||name.length>100||!/^[0-9]{10}$/.test(phone)){$("requestSubmitStatus").textContent="Enter a valid name and 10-digit mobile number.";return;}
+  if(!deliveryAddress||!town||!district||!/^[0-9]{6}$/.test(pincode)){$("requestSubmitStatus").textContent="Enter the full delivery address, village/town, district and 6-digit PIN code.";return;}
   const items=requestCart.map(item=>({medicine_id:item.medicine_id,name:item.name,pack_size:item.pack_size,quantity:item.quantity}));
+  if(items.length<1||items.length>50){$("requestSubmitStatus").textContent="A request must contain between 1 and 50 medicine items.";return;}
   const requestText=items.map(item=>item.name+" × "+item.quantity+(item.pack_size?" ("+item.pack_size+")":"")).join("\n");
   const externalId="PPB-"+crypto.randomUUID();
   $("submitRequest").disabled=true;$("submitRequest").textContent="Sending…";$("requestSubmitStatus").textContent="Submitting your request…";
   try{
-   const {error}=await db.from("external_order_intake").insert({source_platform:"brochure",external_order_id:externalId,retailer_name:name,retailer_phone:phone,retailer_gstin:"",order_payload:{items,request_text:requestText},intake_status:"received",admin_notes:""});
+   const deliveryLocation=Number.isFinite(latitude)&&Number.isFinite(longitude)&&Math.abs(latitude)<=90&&Math.abs(longitude)<=180?{latitude,longitude}:null;
+   const {error}=await db.from("external_order_intake").insert({source_platform:"brochure",external_order_id:externalId,retailer_name:name,retailer_phone:phone,retailer_gstin:"",order_payload:{items,request_text:requestText,delivery_address:deliveryAddress,town,district,pincode,delivery_location:deliveryLocation},intake_status:"received",admin_notes:""});
    if(error)throw error;
    $("requestSubmitStatus").textContent="Request sent successfully. Reference: "+externalId+". PRAVEEN PHARMA will review it.";
-   requestCart.length=0;updateRequestCartButton();renderRequestCart();$("requestCustomerName").value="";$("requestCustomerPhone").value="";
+   requestCart.length=0;updateRequestCartButton();renderRequestCart();["requestCustomerName","requestCustomerPhone","requestDeliveryAddress","requestTown","requestDistrict","requestPincode","requestLatitude","requestLongitude"].forEach(id=>$(id).value="");$("locationStatus").textContent="Optional: allow location access to attach a Google Maps pin. You can also enter your address manually.";
   }catch(error){$("requestSubmitStatus").textContent="Could not send request: "+(error.message||"Please try again.");}
   finally{$("submitRequest").disabled=false;$("submitRequest").textContent="Send Order Request";}
  }
  $("openRequestCart").addEventListener("click",()=>{renderRequestCart();$("requestModal").classList.add("open");document.body.style.overflow="hidden";});
  $("requestForm").addEventListener("submit",submitBrochureOrderRequest);
+ $("useMyLocation").addEventListener("click",()=>{
+  const status=$("locationStatus");
+  if(!navigator.geolocation){status.textContent="This browser does not support location access. Please enter your address manually.";return;}
+  status.textContent="Requesting your permission to use your current location…";
+  navigator.geolocation.getCurrentPosition(position=>{
+   $("requestLatitude").value=String(position.coords.latitude);$("requestLongitude").value=String(position.coords.longitude);
+   status.textContent="Location attached. Your map pin will be shared with PRAVEEN PHARMA along with this request.";
+  },error=>{
+   const messages={1:"Location permission was denied. Please enter your address manually.",2:"Your location could not be determined. Please enter your address manually.",3:"Location request timed out. Please try again or enter your address manually."};
+   status.textContent=messages[error.code]||"Location unavailable. Please enter your address manually.";
+  },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+ });
  $("grid").addEventListener("click",event=>{const button=event.target.closest("[data-add-request]");if(!button)return;event.preventDefault();event.stopPropagation();addMedicineToRequest(button.dataset.addRequest);});
  function openMedicineInfo(m){
   trackBrochureEvent("medicine_detail", m.id);
