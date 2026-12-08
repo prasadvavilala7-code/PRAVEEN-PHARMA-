@@ -158,7 +158,8 @@ function searchKey(v){return String(v==null?"":v).toLocaleLowerCase().normalize(
   if(!requestCart.length){$("requestSubmitStatus").textContent="Please add at least one medicine.";return;}
   const name=$("requestCustomerName").value.trim(),phone=$("requestCustomerPhone").value.replace(/\D/g,"");
   const deliveryAddress=$("requestDeliveryAddress").value.trim(),town=$("requestTown").value.trim(),district=$("requestDistrict").value.trim(),pincode=$("requestPincode").value.replace(/\D/g,"");
-  const latitude=Number($("requestLatitude").value),longitude=Number($("requestLongitude").value);
+  const hasCustomerLocation=Boolean($("requestLatitude").value&&$("requestLongitude").value);
+  const latitude=hasCustomerLocation?Number($("requestLatitude").value):null,longitude=hasCustomerLocation?Number($("requestLongitude").value):null;
   if(name.length<2||name.length>100||!/^[0-9]{10}$/.test(phone)){$("requestSubmitStatus").textContent="Enter a valid name and 10-digit mobile number.";return;}
   if(!deliveryAddress||!town||!district||!/^[0-9]{6}$/.test(pincode)){$("requestSubmitStatus").textContent="Enter the full delivery address, village/town, district and 6-digit PIN code.";return;}
   const items=requestCart.map(item=>({medicine_id:item.medicine_id,name:item.name,pack_size:item.pack_size,quantity:item.quantity}));
@@ -167,7 +168,7 @@ function searchKey(v){return String(v==null?"":v).toLocaleLowerCase().normalize(
   const externalId="PPB-"+crypto.randomUUID();
   $("submitRequest").disabled=true;$("submitRequest").textContent="Sending…";$("requestSubmitStatus").textContent="Submitting your request…";
   try{
-   const deliveryLocation=Number.isFinite(latitude)&&Number.isFinite(longitude)&&Math.abs(latitude)<=90&&Math.abs(longitude)<=180?{latitude,longitude}:null;
+   const deliveryLocation=hasCustomerLocation&&Number.isFinite(latitude)&&Number.isFinite(longitude)&&Math.abs(latitude)<=90&&Math.abs(longitude)<=180?{latitude,longitude}:null;
    const {error}=await db.from("external_order_intake").insert({source_platform:"brochure",external_order_id:externalId,retailer_name:name,retailer_phone:phone,retailer_gstin:"",order_payload:{items,request_text:requestText,delivery_address:deliveryAddress,town,district,pincode,delivery_location:deliveryLocation},intake_status:"received",admin_notes:""});
    if(error)throw error;
    $("requestSubmitStatus").textContent="Request sent successfully. Reference: "+externalId+". PRAVEEN PHARMA will review it.";
