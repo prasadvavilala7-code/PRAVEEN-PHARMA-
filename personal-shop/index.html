@@ -32,11 +32,11 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
  <form id="loginForm" class="login-card">
   <div class="brand-mark">✚</div>
   <h1>PRAVEEN PHARMA SHOP</h1>
-  <p>Your private medicine library and PCD company finder</p>
-  <div class="field"><label for="loginEmail">Owner email</label><input id="loginEmail" type="email" value="prasadvavilala7@gmail.com" autocomplete="username" required></div>
-  <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" placeholder="Enter your admin password" autocomplete="current-password" required></div>
-  <button class="primary full" id="loginButton" type="submit">Sign in securely</button>
-  <div id="loginStatus" class="status" role="status">Private access — owner account only.</div>
+  <p>Owner-only access · Sign in once on this device</p>
+  <div class="field"><label for="loginEmail">Owner email · first-time verification</label><input id="loginEmail" type="email" value="prasadvavilala7@gmail.com" autocomplete="username" required></div>
+  <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" placeholder="Enter password for first-time verification" autocomplete="current-password" required></div>
+  <button class="primary full" id="loginButton" type="submit">Verify this device</button>
+  <div id="loginStatus" class="status" role="status">First-time owner verification required on this device.</div>
  </form>
 </section>
 
@@ -138,7 +138,7 @@ if(earlyLoginForm)earlyLoginForm.addEventListener("submit",e=>e.preventDefault()
  const OWNER_ID="9be3d5ee-e09a-4738-9b27-f2fae15e93c7";
  if(!window.supabase||!window.supabase.createClient){await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://unpkg.com/@supabase/supabase-js@2";s.onload=resolve;s.onerror=()=>reject(new Error("Secure login library could not load. Check internet and refresh."));document.head.appendChild(s);});}
  if(!window.supabase||!window.supabase.createClient)throw new Error("Secure login library is unavailable.");
- const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
  const $=id=>document.getElementById(id);
  let items=[],companies=[],activeTab="items",compareMedicineIds=new Set();
  const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -152,7 +152,7 @@ if(earlyLoginForm)earlyLoginForm.addEventListener("submit",e=>e.preventDefault()
  $("todayLabel").textContent=new Date().toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
  $("itemType").addEventListener("change",toggleMedicineFields);
  function toggleMedicineFields(){document.querySelectorAll(".medicine-only").forEach(el=>el.classList.toggle("hidden",$("itemType").value!=="medicine"));}
- function showLogin(msg){$("appShell").classList.add("hidden");$("loginScreen").classList.remove("hidden");setStatus("loginStatus",msg||"Private access — owner account only.");}
+ function showLogin(msg){$("appShell").classList.add("hidden");$("loginScreen").classList.remove("hidden");setStatus("loginStatus",msg||"First-time owner verification required on this device.");}
  function showApp(user){$("loginScreen").classList.add("hidden");$("appShell").classList.remove("hidden");$("ownerEmail").textContent=user.email||"Owner";loadAll();}
  async function acceptSession(session){if(!session||!session.user){showLogin();return;}if(session.user.id!==OWNER_ID){await db.auth.signOut();showLogin("This account is not authorised for PRAVEEN PHARMA SHOP.");return;}showApp(session.user);}
  $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("loginButton");btn.disabled=true;setStatus("loginStatus","Checking secure owner login…");const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});btn.disabled=false;if(error){setStatus("loginStatus","Login failed: "+error.message);return;}await acceptSession(data.session);});
