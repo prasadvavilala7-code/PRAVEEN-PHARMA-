@@ -111,7 +111,6 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
    <div class="field wide medicine-only"><label for="itemBenefits">Benefits</label><textarea id="itemBenefits" rows="2" maxlength="2000" placeholder="Key benefits"></textarea></div>
    <div class="field medicine-only"><label for="itemCompany">Company</label><select id="itemCompany"><option value="">Select company</option></select></div>
    <div class="field medicine-only"><label for="itemPack">Pack size</label><input id="itemPack" placeholder="e.g. 10 x 10 tablets"></div>
-   <div class="field"><label for="itemExpiry">Expiry date</label><input id="itemExpiry" type="date"></div>
    <div class="field"><label for="itemPrice">MRP / Price (optional)</label><input id="itemPrice" type="number" min="0" step="0.01" placeholder="₹"></div>
    <div class="field wide"><label for="itemPhotoFile">Medicine photos (maximum 4)</label><input id="itemImage" type="hidden"><input id="itemPhotoFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple style="width:100%;border:1px solid #d8e1e8;border-radius:11px;padding:10px;background:#fff"><div id="itemPhotoPreview" style="display:none;flex-wrap:wrap;gap:8px;margin-top:8px"></div><button type="button" id="removeItemPhoto" class="tab-btn" style="display:none;margin-top:8px">Remove selected photos</button><div class="muted" style="font-size:11px">Choose up to 4 photos directly from your phone Gallery. JPG, PNG, WEBP or GIF; max 10 MB each.</div></div>
   </div>
@@ -347,11 +346,11 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
    if(sourceId){const res=await db.from("medicines").update(payload).eq("id",sourceId);error=res.error;}
    else {payload.public_approved=false;const res=await db.from("medicines").insert(payload).select("id").single();error=res.error;if(!error){const synced=await db.from("personal_shop_items").select("id").eq("source_medicine_id",res.data.id).single();if(synced.error)error=synced.error;else $("editItemId").value=synced.data.id;}}
   } else {
-   const payload={item_name:$("itemName").value.trim(),item_type:"general",category:$("itemCategory").value.trim()||null,expiry_date:$("itemExpiry").value||null,common_price:commonPrice,image_url:imageUrl,image_gallery:gallery,is_active:true};
+   const payload={item_name:$("itemName").value.trim(),item_type:"general",category:$("itemCategory").value.trim()||null,common_price:commonPrice,image_url:imageUrl,image_gallery:gallery,is_active:true};
    if(id){const res=await db.from("personal_shop_items").update(payload).eq("id",id);error=res.error;}
    else {const res=await db.from("personal_shop_items").insert(payload);error=res.error;}
   }
-  if(!error&&type==="medicine"){const itemId=$("editItemId").value;const res=await db.from("personal_shop_items").update({company_id:$("itemCompany").value||null,expiry_date:$("itemExpiry").value||null,image_url:imageUrl,image_gallery:gallery}).eq("id",itemId);error=res.error;}
+  if(!error&&type==="medicine"){const itemId=$("editItemId").value;const res=await db.from("personal_shop_items").update({company_id:$("itemCompany").value||null,image_url:imageUrl,image_gallery:gallery}).eq("id",itemId);error=res.error;}
   btn.disabled=false;if(error){setStatus("itemFormStatus","Could not save: "+error.message);return;}closeModal();await loadAll();
  });
  $("deleteItemButton").addEventListener("click",async()=>{const id=$("editItemId").value,sourceId=$("sourceMedicineId").value;if(!confirm("Delete this item from PRAVEEN PHARMA SHOP?"))return;const b=$("deleteItemButton");b.disabled=true;let error=null;if(sourceId){const r=await db.from("medicines").update({is_active:false}).eq("id",sourceId);error=r.error;}else{const r=await db.from("personal_shop_items").update({is_active:false}).eq("id",id);error=r.error;}b.disabled=false;if(error){setStatus("itemFormStatus","Could not delete: "+error.message);return;}closeModal();await loadAll();});
