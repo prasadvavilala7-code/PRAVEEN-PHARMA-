@@ -211,12 +211,14 @@ if(earlyLoginForm)earlyLoginForm.addEventListener("submit",e=>e.preventDefault()
  }
  function medicineShareText(i){
   const price=i.common_price==null||i.common_price===""?"Not set":"₹"+Number(i.common_price).toFixed(2);
-  const sections=formulaSections(i.composition),lines=[];
+  const lines=["Medicine: "+(i.item_name||"Not provided")];
+  if(i.pack_size)lines.push("Pack Size: "+i.pack_size);
+  lines.push("MRP: "+price);
+  const sections=formulaSections(i.composition);
   if(sections.formula.length)lines.push("Formula:",...sections.formula.map(p=>"• "+p));
   if(i.ingredients)lines.push("Ingredients:",i.ingredients);else if(sections.ingredients.length)lines.push("Ingredients:",...sections.ingredients.map(p=>"• "+p));
-  if(i.uses)lines.push("Uses:",i.uses);if(i.benefits)lines.push("Benefits:",i.benefits);
   if(sections.other.length)lines.push(...sections.other.map(p=>"• "+p));
-  return "MRP: "+price+"\n"+(lines.length?lines.join("\n"):"Formula / Composition:\n• Not provided");
+  return lines.join("\n");
  }
  async function shareMedicine(id){
   const i=items.find(x=>x.id===id&&x.item_type==="medicine");if(!i)return;
