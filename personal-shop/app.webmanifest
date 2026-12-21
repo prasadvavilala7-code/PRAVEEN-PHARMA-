@@ -1,7 +1,7 @@
 {
-  "name": "PRAVEEN PHARMA SHOP",
+  "name": "PRAVEEN PHARMA AGENCY SHOP",
   "short_name": "PP SHOP",
-  "description": "Private shop inventory for PRAVEEN PHARMA",
+  "description": "Private shop inventory for PRAVEEN PHARMA AGENCY",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
