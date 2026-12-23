@@ -48,7 +48,7 @@ footer{background:var(--navy);color:#e3eaf3;text-align:center;padding:22px 12px;
  const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const safeUrl=v=>{try{const u=new URL(String(v||""),location.href);return u.protocol==="https:"||u.protocol==="http:"?u.href:"";}catch(e){return "";}};
  let products=[];
- const specialtyOptions=["Skin","Ortho","Neuro","General Medicine","Pediatrics","Gynecology","Cardiology","Dental"];
+ const specialtyOptions=["Skin","Ortho","Neuro","Gastro","General Medicine","Respiratory","ENT","Urology","Ophthalmology","Endocrine","Pediatrics","Gynecology","Cardiology","Dental"];
  const requestedParam=new URLSearchParams(location.search).get("categories");
  const requestedCategories=requestedParam===null?[]:requestedParam.split(",").map(x=>x.trim()).filter(x=>specialtyOptions.includes(x));
  const personalized=requestedParam!==null;
