@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b43">
+<title>PRAVEEN PHARMA AGENCY | All Medicines</title>
+<meta name="description" content="Browse the PRAVEEN PHARMA AGENCY medicine portfolio by category and search.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#102b43;--blue:#174c70;--gold:#d8ad55;--ink:#1a2f40;--muted:#708092;--line:#e3e9ee;--bg:#f3f6f8;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px "DM Sans",sans-serif}
+header{background:linear-gradient(112deg,var(--navy),var(--blue));color:white;padding:24px max(16px,calc((100% - 1180px)/2))}
+.brand{display:flex;align-items:center;gap:13px}.mark{width:48px;height:48px;display:grid;place-items:center;background:var(--gold);color:var(--navy);border-radius:14px;font-size:26px;font-weight:900}.brand h1{font:800 19px Manrope;margin:0}.brand p{font-size:10px;letter-spacing:.15em;color:#d9e5ed;margin:4px 0 0}
+.hero{max-width:1180px;margin:22px auto 18px;padding:0 16px}.hero h2{font:800 27px Manrope;color:var(--navy);margin:0}.hero p{color:var(--muted);margin:7px 0 0}
+main{max-width:1180px;margin:auto;padding:0 16px 50px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 14px}.toolbar input,.toolbar select{border:1px solid #d8e1e8;border-radius:11px;padding:12px 14px;background:white;color:var(--ink);font:inherit}.toolbar input{flex:1;min-width:220px}.toolbar select{min-width:190px}
+.summary{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;margin:8px 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:13px}.card{background:white;border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:0 8px 25px #102b4309}.photo{height:150px;background:#f7f9fa;display:grid;place-items:center;color:#9aa9b5;font-size:38px}.photo img{width:100%;height:100%;object-fit:contain}.body{padding:13px}.name{font-weight:800;color:var(--navy);font-size:14px;line-height:1.4;min-height:38px}.tag{display:inline-block;background:#edf3f7;color:#456176;border-radius:99px;padding:4px 8px;font-size:10px;font-weight:800;margin-top:8px}.meta{font-size:11px;color:var(--muted);margin-top:7px;line-height:1.45}.price{font-weight:800;color:var(--navy);font-size:16px;margin-top:10px}.price small{font-size:10px;font-weight:600;color:var(--muted)}.empty{grid-column:1/-1;text-align:center;padding:35px 15px;background:white;border:1px dashed #d8e1e8;border-radius:14px;color:var(--muted)}
+footer{text-align:center;padding:22px 14px;color:var(--muted);font-size:11px}
+@media(max-width:600px){header{padding:18px 15px}.hero{margin-top:18px}.hero h2{font-size:23px}.toolbar{display:grid;grid-template-columns:1fr}.toolbar input,.toolbar select{width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.photo{height:115px}.body{padding:10px}.name{font-size:12px;min-height:34px}.meta{font-size:10px}.price{font-size:14px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark">✚</div><div><h1>PRAVEEN PHARMA AGENCY</h1><p>MEDICINE PORTFOLIO · SIRCILLA</p></div></div></header>
+<section class="hero"><h2>All Medicines</h2><p>Explore our medicine range by name, formula or category.</p></section>
+<main>
+ <div class="toolbar"><input id="search" type="search" placeholder="Search medicine, formula or ingredients…"><select id="category"><option value="">All Categories</option></select></div>
+ <div class="summary"><span id="count">Loading medicines…</span><span>PRAVEEN PHARMA AGENCY</span></div>
+ <section id="grid" class="grid"><div class="empty">Loading medicine portfolio…</div></section>
+</main>
+<footer>PRAVEEN PHARMA AGENCY · Opposite Union Bank, Sircilla, Telangana, India</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://hdoftqemjttaegkysjyq.supabase.co";
+const SUPABASE_KEY="sb_publishable_75Bn2frOUV-LeTqXvgUVtg__jIxuA72";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const grid=document.getElementById("grid"),search=document.getElementById("search"),category=document.getElementById("category"),count=document.getElementById("count");
+let medicines=[];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function render(){
+ const q=search.value.trim().toLowerCase(),cat=category.value;
+ const rows=medicines.filter(m=>{
+  const hay=[m.item_name,m.composition,m.ingredients,m.category,m.item_type,...(m.therapeutic_categories||[])].join(" ").toLowerCase();
+  const cats=[m.category,...(m.therapeutic_categories||[])].filter(Boolean);
+  return (!q||hay.includes(q))&&(!cat||cats.some(x=>String(x).toLowerCase()===cat));
+ });
+ count.textContent=rows.length+" medicines";
+ if(!rows.length){grid.innerHTML='<div class="empty">No medicines found. Try another search or category.</div>';return;}
+ grid.innerHTML=rows.map(m=>{
+  const img=m.image_url?'<img loading="lazy" src="'+esc(m.image_url)+'" alt="'+esc(m.item_name)+'" onerror="this.parentElement.textContent=\'✚\'">':'✚';
+  const catText=m.category||m.item_type||"Medicine";
+  return '<article class="card"><div class="photo">'+img+'</div><div class="body"><div class="name">'+esc(m.item_name)+'</div><span class="tag">'+esc(catText)+'</span>'+
+   (m.pack_size?'<div class="meta"><b>PACK SIZE:</b> '+esc(m.pack_size)+'</div>':'')+
+   (m.composition?'<div class="meta"><b>FORMULA:</b> '+esc(m.composition)+'</div>':'')+
+   (m.ingredients?'<div class="meta"><b>INGREDIENTS:</b> '+esc(m.ingredients)+'</div>':'')+
+   (m.common_price!==null&&m.common_price!==undefined?'<div class="price">₹'+esc(m.common_price)+' <small>MRP</small></div>':'')+
+   '</div></article>';
+ }).join("");
+}
+async function load(){
+ const {data,error}=await db.from("personal_shop_items").select("id,item_name,item_type,composition,ingredients,pack_size,category,image_url,image_gallery,common_price,therapeutic_categories,is_active").eq("is_active",true).order("item_name",{ascending:true}).limit(2000);
+ if(error){count.textContent="Could not load medicines";grid.innerHTML='<div class="empty">Medicine list is temporarily unavailable. Please try again later.</div>';return;}
+ medicines=data||[];
+ const cats=[...new Set(medicines.flatMap(m=>[m.category,...(m.therapeutic_categories||[])]).filter(Boolean).map(x=>String(x).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ category.innerHTML='<option value="">All Categories</option>'+cats.map(c=>'<option value="'+esc(c.toLowerCase())+'">'+esc(c.toUpperCase())+'</option>').join("");
+ render();
+}
+search.addEventListener("input",render);category.addEventListener("change",render);load();
+</script>
+</body></html>
