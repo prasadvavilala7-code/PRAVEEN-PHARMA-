@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#102b43">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>PRAVEEN PHARMA AGENCY SHOP</title>
+<title>PRAVEEN PHARMA AGENCY</title>
 <link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
@@ -31,7 +31,7 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
 <section id="loginScreen" class="login-wrap">
  <form id="loginForm" class="login-card">
   <div class="brand-mark">✚</div>
-  <h1>PRAVEEN PHARMA AGENCY SHOP</h1>
+  <h1>PRAVEEN PHARMA AGENCY</h1>
   <p>Owner-only access · Sign in once on this device</p>
   <div class="field"><label for="loginEmail">Owner email · first-time verification</label><input id="loginEmail" type="email" value="prasadvavilala7@gmail.com" autocomplete="username" required></div>
   <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" placeholder="Enter password for first-time verification" autocomplete="current-password" required></div>
@@ -42,7 +42,7 @@ main{max-width:1180px;margin:auto;padding:22px 18px 100px}.welcome{display:flex;
 
 <div id="appShell" class="hidden">
  <header class="topbar">
-  <div class="brand"><div class="brand-mark">✚</div><div><div class="brand-name">PRAVEEN PHARMA AGENCY SHOP</div><div class="brand-sub">AGENCY · PRIVATE MEDICINE LIBRARY</div></div></div>
+  <div class="brand"><div class="brand-mark">✚</div><div><div class="brand-name">PRAVEEN PHARMA AGENCY</div><div class="brand-sub">AGENCY · PRIVATE MEDICINE LIBRARY</div></div></div>
   <div class="top-actions"><span id="ownerEmail" class="user-pill">Owner</span><button id="logoutButton" class="logout">Sign out</button></div>
  </header>
  <main>
@@ -154,8 +154,8 @@ if(earlyLoginForm)earlyLoginForm.addEventListener("submit",e=>e.preventDefault()
  function toggleMedicineFields(){document.querySelectorAll(".medicine-only").forEach(el=>el.classList.toggle("hidden",$("itemType").value!=="medicine"));}
  function showLogin(msg){$("appShell").classList.add("hidden");$("loginScreen").classList.remove("hidden");setStatus("loginStatus",msg||"First-time owner verification required on this device.");}
  function showApp(user){$("loginScreen").classList.add("hidden");$("appShell").classList.remove("hidden");$("ownerEmail").textContent=user.email||"Owner";loadAll();}
- async function acceptSession(session){if(!session||!session.user){showLogin();return;}if(session.user.id!==OWNER_ID){await db.auth.signOut();showLogin("This account is not authorised for PRAVEEN PHARMA AGENCY SHOP.");return;}showApp(session.user);}
- $("loginForm").addEventListener("submit",async e=>{e.preventDefault();e.stopPropagation();const btn=$("loginButton");const password=$("loginPassword").value;btn.disabled=true;setStatus("loginStatus","Checking secure owner login…");try{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password});if(error){setStatus("loginStatus","Login failed: "+error.message);return;}let session=data&&data.session;if(!session){const current=await db.auth.getSession();session=current.data&&current.data.session;}if(!session){setStatus("loginStatus","Login response received, but no session was saved. Check browser storage settings and try again.");return;}if(!session.user||session.user.id!==OWNER_ID){await db.auth.signOut();setStatus("loginStatus","This account is not authorised for PRAVEEN PHARMA AGENCY SHOP.");return;}await acceptSession(session);$("loginPassword").value="";}catch(err){console.error("SHOP login error:",err);setStatus("loginStatus","Login could not complete: "+(err&&err.message?err.message:"Network or browser storage error. Please retry."));}finally{btn.disabled=false;}});
+ async function acceptSession(session){if(!session||!session.user){showLogin();return;}if(session.user.id!==OWNER_ID){await db.auth.signOut();showLogin("This account is not authorised for PRAVEEN PHARMA AGENCY.");return;}showApp(session.user);}
+ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();e.stopPropagation();const btn=$("loginButton");const password=$("loginPassword").value;btn.disabled=true;setStatus("loginStatus","Checking secure owner login…");try{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password});if(error){setStatus("loginStatus","Login failed: "+error.message);return;}let session=data&&data.session;if(!session){const current=await db.auth.getSession();session=current.data&&current.data.session;}if(!session){setStatus("loginStatus","Login response received, but no session was saved. Check browser storage settings and try again.");return;}if(!session.user||session.user.id!==OWNER_ID){await db.auth.signOut();setStatus("loginStatus","This account is not authorised for PRAVEEN PHARMA AGENCY.");return;}await acceptSession(session);$("loginPassword").value="";}catch(err){console.error("SHOP login error:",err);setStatus("loginStatus","Login could not complete: "+(err&&err.message?err.message:"Network or browser storage error. Please retry."));}finally{btn.disabled=false;}});
  $("logoutButton").addEventListener("click",async()=>{await db.auth.signOut();showLogin("You have signed out.");});
  db.auth.onAuthStateChange((event,session)=>{if(session&&session.user.id===OWNER_ID){$("loginScreen").classList.add("hidden");$("appShell").classList.remove("hidden");}else if(event==="SIGNED_OUT"){$("appShell").classList.add("hidden");$("loginScreen").classList.remove("hidden");}});
  async function loadAll(){await Promise.all([loadCompanies(),loadItems()]);renderAll();}
@@ -363,9 +363,9 @@ if(earlyLoginForm)earlyLoginForm.addEventListener("submit",e=>e.preventDefault()
   if(!error&&type==="medicine"){const itemId=$("editItemId").value;const res=await db.from("personal_shop_items").update({company_id:$("itemCompany").value||null,image_url:imageUrl,image_gallery:gallery}).eq("id",itemId);error=res.error;}
   btn.disabled=false;if(error){setStatus("itemFormStatus","Could not save: "+error.message);return;}closeModal();await loadAll();
  });
- $("deleteItemButton").addEventListener("click",async()=>{const id=$("editItemId").value,sourceId=$("sourceMedicineId").value;if(!confirm("Delete this item from PRAVEEN PHARMA AGENCY SHOP?"))return;const b=$("deleteItemButton");b.disabled=true;let error=null;if(sourceId){const r=await db.from("medicines").update({is_active:false}).eq("id",sourceId);error=r.error;}else{const r=await db.from("personal_shop_items").update({is_active:false}).eq("id",id);error=r.error;}b.disabled=false;if(error){setStatus("itemFormStatus","Could not delete: "+error.message);return;}closeModal();await loadAll();});
+ $("deleteItemButton").addEventListener("click",async()=>{const id=$("editItemId").value,sourceId=$("sourceMedicineId").value;if(!confirm("Delete this item from PRAVEEN PHARMA AGENCY?"))return;const b=$("deleteItemButton");b.disabled=true;let error=null;if(sourceId){const r=await db.from("medicines").update({is_active:false}).eq("id",sourceId);error=r.error;}else{const r=await db.from("personal_shop_items").update({is_active:false}).eq("id",id);error=r.error;}b.disabled=false;if(error){setStatus("itemFormStatus","Could not delete: "+error.message);return;}closeModal();await loadAll();});
  const {data:{session}}=await db.auth.getSession();if(session)await acceptSession(session);
-})().catch(err=>{console.error("PRAVEEN PHARMA AGENCY SHOP startup error:",err);const status=document.getElementById("loginStatus");if(status)status.textContent="Secure login could not start: "+(err&&err.message?err.message:"Please refresh and try again.");});
+})().catch(err=>{console.error("PRAVEEN PHARMA AGENCY startup error:",err);const status=document.getElementById("loginStatus");if(status)status.textContent="Secure login could not start: "+(err&&err.message?err.message:"Please refresh and try again.");});
 </script>
 <script>
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
