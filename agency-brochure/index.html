@@ -22,7 +22,7 @@ footer{text-align:center;padding:22px 14px;color:var(--muted);font-size:11px}
 <header><div class="brand"><div class="mark">✚</div><div><h1>PRAVEEN PHARMA AGENCY</h1><p>MEDICINE PORTFOLIO · SIRCILLA</p></div></div></header>
 <section class="hero"><h2>All Medicines</h2><p>Explore our medicine range by name, formula or category.</p></section>
 <main>
- <div class="toolbar"><input id="search" type="search" placeholder="Search medicine, formula or ingredients…"><select id="category"><option value="">All Categories</option></select></div>
+ <div class="toolbar"><input id="search" type="search" placeholder="Search name, formula, ingredients or company…"><select id="category"><option value="">All Categories</option></select><select id="specialty"><option value="">All Specialties</option></select><select id="kind"><option value="">All Medicine Types</option><option value="medicine">Medicines</option><option value="general">General Items</option></select><select id="company"><option value="">All Companies</option></select></div>
  <div class="summary"><span id="count">Loading medicines…</span><span>PRAVEEN PHARMA AGENCY</span></div>
  <section id="grid" class="grid"><div class="empty">Loading medicine portfolio…</div></section>
 </main>
@@ -32,18 +32,20 @@ footer{text-align:center;padding:22px 14px;color:var(--muted);font-size:11px}
 const SUPABASE_URL="https://hdoftqemjttaegkysjyq.supabase.co";
 const SUPABASE_KEY="sb_publishable_75Bn2frOUV-LeTqXvgUVtg__jIxuA72";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const grid=document.getElementById("grid"),search=document.getElementById("search"),category=document.getElementById("category"),count=document.getElementById("count");
+const grid=document.getElementById("grid"),search=document.getElementById("search"),category=document.getElementById("category"),specialty=document.getElementById("specialty"),kind=document.getElementById("kind"),company=document.getElementById("company"),count=document.getElementById("count");
 let medicines=[];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function render(){
- const q=search.value.trim().toLowerCase(),cat=category.value;
+ const q=search.value.trim().toLowerCase(),cat=category.value,spec=specialty.value,type=kind.value,co=company.value;
  const rows=medicines.filter(m=>{
-  const hay=[m.item_name,m.composition,m.ingredients,m.category,m.item_type,...(m.therapeutic_categories||[])].join(" ").toLowerCase();
-  const cats=[m.category,...(m.therapeutic_categories||[])].filter(Boolean);
-  return (!q||hay.includes(q))&&(!cat||cats.some(x=>String(x).toLowerCase()===cat));
+  const cats=[m.category,m.item_type,...(m.therapeutic_categories||[])].filter(Boolean);
+  const specs=(m.therapeutic_categories||[]).map(x=>String(x).toLowerCase());
+  const companyName=m.company?.name||"";
+  const hay=[m.item_name,m.composition,m.ingredients,m.category,m.item_type,companyName,...(m.therapeutic_categories||[])].join(" ").toLowerCase();
+  return (!q||hay.includes(q))&&(!cat||String(m.category||"").toLowerCase()===cat)&&(!spec||specs.includes(spec))&&(!type||m.item_type===type)&&(!co||String(m.company_id||"")===co);
  });
- count.textContent=rows.length+" medicines";
- if(!rows.length){grid.innerHTML='<div class="empty">No medicines found. Try another search or category.</div>';return;}
+ count.textContent=rows.length+" medicines / items";
+ if(!rows.length){grid.innerHTML='<div class="empty">No medicines found. Try another search or filter.</div>';return;}
  grid.innerHTML=rows.map(m=>{
   const img=m.image_url?'<img loading="lazy" src="'+esc(m.image_url)+'" alt="'+esc(m.item_name)+'" onerror="this.parentElement.textContent=\'✚\'">':'✚';
   const catText=m.category||m.item_type||"Medicine";
@@ -56,13 +58,17 @@ function render(){
  }).join("");
 }
 async function load(){
- const {data,error}=await db.from("personal_shop_items").select("id,item_name,item_type,composition,ingredients,pack_size,category,image_url,image_gallery,common_price,therapeutic_categories,is_active").eq("is_active",true).order("item_name",{ascending:true}).limit(2000);
+ const {data,error}=await db.from("personal_shop_items").select("id,item_name,item_type,composition,ingredients,pack_size,category,image_url,image_gallery,common_price,therapeutic_categories,is_active,company_id,company:medicine_companies(name)").eq("is_active",true).order("item_name",{ascending:true}).limit(2000);
  if(error){count.textContent="Could not load medicines";grid.innerHTML='<div class="empty">Medicine list is temporarily unavailable. Please try again later.</div>';return;}
  medicines=data||[];
- const cats=[...new Set(medicines.flatMap(m=>[m.category,...(m.therapeutic_categories||[])]).filter(Boolean).map(x=>String(x).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const cats=[...new Set(medicines.map(m=>m.category).filter(Boolean).map(x=>String(x).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const specs=[...new Set(medicines.flatMap(m=>m.therapeutic_categories||[]).filter(Boolean).map(x=>String(x).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const companies=[...new Map(medicines.filter(m=>m.company_id&&m.company?.name).map(m=>[m.company_id,m.company.name])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
  category.innerHTML='<option value="">All Categories</option>'+cats.map(c=>'<option value="'+esc(c.toLowerCase())+'">'+esc(c.toUpperCase())+'</option>').join("");
+ specialty.innerHTML='<option value="">All Specialties</option>'+specs.map(s=>'<option value="'+esc(s.toLowerCase())+'">'+esc(s.toUpperCase())+'</option>').join("");
+ company.innerHTML='<option value="">All Companies</option>'+companies.map(([id,n])=>'<option value="'+esc(id)+'">'+esc(n)+'</option>').join("");
  render();
 }
-search.addEventListener("input",render);category.addEventListener("change",render);load();
+search.addEventListener("input",render);category.addEventListener("change",render);specialty.addEventListener("change",render);kind.addEventListener("change",render);company.addEventListener("change",render);load();
 </script>
 </body></html>
